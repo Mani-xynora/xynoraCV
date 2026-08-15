@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xynora CV Studio — Professional Resume Builder</title>
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="styles.css?v=6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Lato:wght@400;700&family=EB+Garamond:wght@400;500;600;700&family=Crimson+Text:wght@400;600;700&family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+    <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+</head>
+<body>
+    <script>
+        (function () {
+            try {
+                var raw = localStorage.getItem('cvStudioCurrentUser') || sessionStorage.getItem('cvStudioCurrentUser');
+                if (raw) {
+                    var u = JSON.parse(raw);
+                    if (u && typeof u === 'object' && u.email !== 'guest@xynora.app') {
+                        document.documentElement.setAttribute('data-session', 'true');
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script>
+        (function () {
+            function whiteScreenGuard() {
+                try {
+                    var auth = document.getElementById('authPage');
+                    var app = document.getElementById('appWrapper');
+                    if (!auth || !app) return;
+                    var authHidden = getComputedStyle(auth).display === 'none';
+                    var appHidden = getComputedStyle(app).display === 'none';
+                    var appEmpty = app.children.length === 0;
+                    if (authHidden && (appHidden || appEmpty)) {
+                        if (document.documentElement.getAttribute('data-session') === 'true') {
+                            app.style.display = 'block';
+                            app.style.opacity = '1';
+                        } else {
+                            auth.style.display = 'flex';
+                        }
+                    }
+                } catch (e) {}
+            }
+            if (document.readyState === 'complete') {
+                setTimeout(whiteScreenGuard, 400);
+            } else {
+                window.addEventListener('load', function () { setTimeout(whiteScreenGuard, 400); });
+            }
+        })();
+    </script>
+    <!-- Auth Page -->
+    <div class="auth-page" id="authPage">
+        <div class="auth-card">
+            <!-- Left Panel -->
+            <div class="auth-left">
+                <div class="auth-left-content">
+                    <div class="auth-left-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h2 class="auth-left-brand">Xynora CV Studio</h2>
+                    <p class="auth-left-desc">Build professional resumes powered by smart templates. Create, customize, and export your CV in minutes.</p>
+                    <div class="auth-left-features">
+                        <div class="auth-left-feature"><i class="fas fa-swatchbook"></i><span>20+ professional templates</span></div>
+                        <div class="auth-left-feature"><i class="fas fa-search-plus"></i><span>ATS keyword optimizer</span></div>
+                        <div class="auth-left-feature"><i class="fas fa-arrow-up-from-bracket"></i><span>Export to PDF, DOCX &amp; more</span></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Panel -->
+            <div class="auth-right">
+                <div class="auth-brand-mobile">
+                    <img src="logo.png" alt="Xynora CV Studio" class="auth-logo-mobile">
+                    <span>Xynora CV Studio</span>
+                </div>
+
+                <!-- Tabs -->
+                <div class="auth-tabs" id="authTabs">
+                    <button class="auth-tab active" id="tabLogin" onclick="showLogin(event)">Log In</button>
+                    <button class="auth-tab" id="tabSignup" onclick="showSignup(event)">Sign Up</button>
+                </div>
+
+                <!-- ============ LOGIN VIEW ============ -->
+                <div class="auth-view active" id="authViewLogin">
+                    <div class="auth-view-head">
+                        <h2 class="auth-heading">Welcome back</h2>
+                        <p class="auth-sub">Log in to continue building your CV</p>
+                    </div>
+
+                    <button class="auth-social-btn auth-google-btn" id="googleAuthBtn" onclick="handleGoogleAuth(this)" type="button">
+                        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                        <span class="auth-btn-label">Continue with Google</span>
+                        <span class="auth-btn-spinner"></span>
+                    </button>
+                    <div class="auth-divider"><span>OR</span></div>
+
+                    <form class="auth-form" onsubmit="handleLogin(event)" novalidate>
+                        <div class="auth-field">
+                            <label for="authEmail">Email</label>
+                            <div class="auth-input-wrap">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" autofocus>
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="authPassword">Password</label>
+                            <div class="auth-pass-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="authPassword" placeholder="Enter your password" autocomplete="current-password">
+                                <button class="auth-toggle-pass" onclick="toggleAuthPass('authPassword', this)" type="button" aria-label="Show or hide password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="auth-options">
+                            <label class="auth-remember">
+                                <input type="checkbox" id="rememberMe" checked> Remember me
+                            </label>
+                            <a href="#" class="auth-forgot" onclick="showForgotPassword(event)">Forgot password?</a>
+                        </div>
+                        <div class="auth-error" id="authError" role="alert" aria-live="polite"></div>
+                        <button class="auth-submit-btn" id="authSubmitBtn" type="submit">
+                            <span class="auth-btn-label">Log In</span>
+                            <span class="auth-btn-spinner"></span>
+                        </button>
+                        <p class="auth-switch">Don't have an account? <a href="#" onclick="showSignup(event)">Sign up</a></p>
+                    </form>
+                </div>
+
+                <!-- ============ SIGNUP VIEW ============ -->
+                <div class="auth-view" id="authViewSignup">
+                    <div class="auth-view-head">
+                        <h2 class="auth-heading">Create your account</h2>
+                        <p class="auth-sub">Join Xynora CV Studio in seconds</p>
+                    </div>
+
+                    <form class="auth-form" onsubmit="handleSignup(event)" novalidate>
+                        <div class="auth-field">
+                            <label for="signupName">Full Name</label>
+                            <div class="auth-input-wrap">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="signupName" placeholder="Your full name" autocomplete="name">
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="signupEmail">Email</label>
+                            <div class="auth-input-wrap">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email">
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="signupPassword">Password</label>
+                            <div class="auth-pass-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="signupPassword" placeholder="At least 8 characters" autocomplete="new-password" oninput="updatePasswordStrength(this.value)">
+                                <button class="auth-toggle-pass" onclick="toggleAuthPass('signupPassword', this)" type="button" aria-label="Show or hide password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="auth-strength">
+                                <div class="auth-strength-bar" id="strengthBar"><span></span></div>
+                                <span class="auth-strength-label" id="strengthLabel"></span>
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="signupConfirm">Confirm Password</label>
+                            <div class="auth-pass-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="signupConfirm" placeholder="Confirm your password" autocomplete="new-password">
+                                <button class="auth-toggle-pass" onclick="toggleAuthPass('signupConfirm', this)" type="button" aria-label="Show or hide password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <label class="auth-terms">
+                            <input type="checkbox" id="authTerms">
+                            <span>I agree to the <a href="#" onclick="return false;">Terms of Service</a> and <a href="#" onclick="return false;">Privacy Policy</a></span>
+                        </label>
+                        <div class="auth-error" id="authSignupError" role="alert" aria-live="polite"></div>
+                        <button class="auth-submit-btn" id="authSignupBtn" type="submit">
+                            <span class="auth-btn-label">Create Account</span>
+                            <span class="auth-btn-spinner"></span>
+                        </button>
+                        <p class="auth-switch">Already have an account? <a href="#" onclick="showLogin(event)">Log in</a></p>
+                    </form>
+                </div>
+
+                <!-- ============ FORGOT PASSWORD VIEW ============ -->
+                <div class="auth-view" id="authViewForgot">
+                    <div class="auth-view-head">
+                        <h2 class="auth-heading">Reset your password</h2>
+                        <p class="auth-sub">We'll help you get back into your account</p>
+                    </div>
+
+                    <form class="auth-form" id="forgotForm" onsubmit="submitForgotPassword(event)" novalidate>
+                        <div class="auth-field">
+                            <label for="forgotEmail">Email</label>
+                            <div class="auth-input-wrap">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="forgotEmail" placeholder="you@example.com" autocomplete="email">
+                            </div>
+                        </div>
+                        <div class="auth-error" id="forgotEmailError" role="alert" aria-live="polite"></div>
+                        <button class="auth-submit-btn" id="forgotSubmitBtn" type="submit">
+                            <span class="auth-btn-label">Continue</span>
+                            <span class="auth-btn-spinner"></span>
+                        </button>
+                    </form>
+
+                    <form class="auth-form" id="forgotResetForm" style="display:none;" onsubmit="completePasswordReset(event)" novalidate>
+                        <div class="auth-info-note">
+                            <i class="fas fa-info-circle"></i>
+                            <span>This app runs entirely in your browser, so no email is sent. Your one-time reset code is:</span>
+                        </div>
+                        <div class="auth-code-box" id="resetCodeDisplay">------</div>
+                        <div class="auth-field">
+                            <label for="resetCode">Reset Code</label>
+                            <div class="auth-input-wrap">
+                                <i class="fas fa-key"></i>
+                                <input type="text" id="resetCode" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="resetPassword">New Password</label>
+                            <div class="auth-pass-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="resetPassword" placeholder="At least 8 characters" autocomplete="new-password">
+                                <button class="auth-toggle-pass" onclick="toggleAuthPass('resetPassword', this)" type="button" aria-label="Show or hide password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="resetConfirm">Confirm New Password</label>
+                            <div class="auth-pass-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="resetConfirm" placeholder="Confirm new password" autocomplete="new-password">
+                                <button class="auth-toggle-pass" onclick="toggleAuthPass('resetConfirm', this)" type="button" aria-label="Show or hide password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="auth-error" id="resetError" role="alert" aria-live="polite"></div>
+                        <button class="auth-submit-btn" id="resetSubmitBtn" type="submit">
+                            <span class="auth-btn-label">Reset Password</span>
+                            <span class="auth-btn-spinner"></span>
+                        </button>
+                    </form>
+
+                    <p class="auth-switch"><a href="#" onclick="showLogin(event)">Back to login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (hidden until login) -->
+    <div class="app-wrapper" id="appWrapper" style="display:none;">
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-mark">
+                <img src="logo.png" alt="Xynora CV Studio" class="sidebar-logo">
+                <span class="logo-text">Xynora CV Studio</span>
+            </div>
+            <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Close sidebar">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-label">Workspace</span>
+                <button class="nav-item active" data-panel="editor" data-tooltip="Editor" onclick="switchPanel('editor')">
+                    <i class="fas fa-pen-ruler"></i>
+                    <span>Editor</span>
+                </button>
+                <button class="nav-item" data-panel="templates" data-tooltip="Templates" onclick="switchPanel('templates')">
+                    <i class="fas fa-swatchbook"></i>
+                    <span>Templates</span>
+                </button>
+                <button class="nav-item" data-panel="design" data-tooltip="Design" onclick="switchPanel('design')">
+                    <i class="fas fa-palette"></i>
+                    <span>Design</span>
+                </button>
+                <button class="nav-item" data-tool="resumeScore" data-tooltip="Resume Score" onclick="openResumeScore()">
+                    <i class="fas fa-trophy"></i>
+                    <span>Resume Score</span>
+                </button>
+                <button class="nav-item" data-panel="sections" data-tooltip="Sections" onclick="switchPanel('sections')">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Sections</span>
+                </button>
+                <button class="nav-item" data-tool="keywords" data-tooltip="Keyword Optimizer" onclick="openKeywordOptimizer()">
+                    <i class="fas fa-search-plus"></i>
+                    <span>Keywords</span>
+                </button>
+                <button class="nav-item" data-tool="coverLetter" data-tooltip="Cover Letter Builder" onclick="openCoverLetter()">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <span>Cover Letter builder</span>
+                </button>
+            </div>
+
+            <div class="nav-section">
+                <span class="nav-label">Profiles</span>
+                <div class="profiles-list" id="profilesList">
+                    <button class="nav-item profile-item active" data-profile="default" data-tooltip="Default CV" onclick="loadProfile('default')">
+                        <i class="fas fa-user"></i>
+                        <span>Default CV</span>
+                    </button>
+                </div>
+                <button class="nav-item add-profile-btn" data-tooltip="New Profile" onclick="createNewProfile()">
+                    <i class="fas fa-plus"></i>
+                    <span>New Profile</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <h1 class="page-title" id="pageTitle">Editor</h1>
+                <span class="breadcrumb">Workspace / <span id="breadcrumbCurrent">Editor</span></span>
+            </div>
+            <div class="top-bar-right">
+                <div class="btn-group">
+                    <button class="btn btn-ghost mobile-menu-btn" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <button class="btn btn-ghost" data-tooltip="Undo (Ctrl+Z)" onclick="undo()">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="btn btn-ghost" onclick="redo()">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+                <div class="divider-v"></div>
+                <button class="btn btn-ghost" id="editToggle" onclick="toggleEditMode()">
+                    <i class="fas fa-pen-to-square"></i>
+                    <span>Edit Mode</span>
+                </button>
+                <button class="btn btn-primary" onclick="saveCV()">
+                    <i class="fas fa-check"></i>
+                    <span>Save</span>
+                </button>
+                <div class="dropdown-wrapper">
+                    <button class="btn btn-outline" onclick="toggleDropdown('exportMenu')">
+                        <i class="fas fa-arrow-up-from-bracket"></i>
+                        <span>Export</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu" id="exportMenu">
+                        <button class="dropdown-item" onclick="exportPDF()">
+                            <i class="fas fa-file-pdf"></i>
+                            Export as PDF
+                        </button>
+                        <button class="dropdown-item" onclick="exportDOCX()">
+                            <i class="fas fa-file-word"></i>
+                            Export as DOCX
+                        </button>
+                        <button class="dropdown-item" onclick="exportTXT()">
+                            <i class="fas fa-file-lines"></i>
+                            Export as TXT (ATS)
+                        </button>
+                        <button class="dropdown-item" onclick="exportMarkdown()">
+                            <i class="fab fa-markdown"></i>
+                            Export as Markdown
+                        </button>
+                        <button class="dropdown-item" onclick="exportLaTeX()">
+                            <i class="fas fa-file-code"></i>
+                            Export as LaTeX
+                        </button>
+                        <button class="dropdown-item" onclick="exportImage()">
+                            <i class="fas fa-file-image"></i>
+                            Export as Image
+                        </button>
+                        <button class="dropdown-item" onclick="exportLinkedIn()">
+                            <i class="fab fa-linkedin"></i>
+                            Copy for LinkedIn
+                        </button>
+                        <button class="dropdown-item" onclick="exportIndeed()">
+                            <i class="fas fa-briefcase"></i>
+                            Copy for Indeed
+                        </button>
+                        <button class="dropdown-item" onclick="exportEmail()">
+                            <i class="fas fa-envelope"></i>
+                            Copy for Email
+                        </button>
+                        <button class="dropdown-item" onclick="exportQRCode()">
+                            <i class="fas fa-qrcode"></i>
+                            Generate QR Code
+                        </button>
+                        <button class="dropdown-item" onclick="downloadCV()">
+                            <i class="fas fa-code"></i>
+                            Export as HTML
+                        </button>
+                        <button class="dropdown-item" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            Print
+                        </button>
+                    </div>
+</div>
+<div class="divider-v"></div>
+                <button class="btn btn-ghost topbar-ai" onclick="openAIAssistant()" data-tooltip="AI Assistant" aria-label="Open AI Assistant">
+                    <i class="fas fa-robot"></i>
+                </button>
+                <div class="divider-v"></div>
+                <div class="topbar-user">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userDisplayName">User</span>
+</div>
+                <button class="btn btn-ghost topbar-logout" type="button" onclick="logoutUser()" data-tooltip="Logout" aria-label="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+                <div class="divider-v"></div>
+                <button class="btn btn-ghost" type="button" onclick="openSettings()" data-tooltip="Settings" aria-label="Settings">
+                    <i class="fas fa-gear"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Editor Panel -->
+        <div class="panel active" id="editorPanel">
+            <div class="editor-layout">
+                <!-- CV Preview -->
+                <div class="cv-wrapper">
+                    <div class="cv-container" id="cvContainer">
+                        <!-- Sidebar -->
+                        <aside class="cv-sidebar">
+                            <div class="profile-image-wrapper">
+                                <div class="profile-image" id="profileImage">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <div class="profile-image-edit" id="profileImageEdit" onclick="event.stopPropagation(); openPhotoEditor();" title="Advanced Edit">
+                                    <i class="fas fa-pen"></i>
+                                </div>
+                                <div class="profile-image-delete" id="profileImageDelete" onclick="event.stopPropagation(); quickRemovePhoto();" title="Remove Photo" style="display:none;">
+                                    <i class="fas fa-trash"></i>
+                                </div>
+                                <input type="file" id="imageUpload" accept="image/*" style="display:none;">
+                            </div>
+
+                            <div class="cv-sidebar-section">
+                                <h3 class="cv-sidebar-title" contenteditable="false" data-id="contact-title">
+                                    <i class="fas fa-address-card"></i> Contact
+                                </h3>
+                                <div class="contact-list">
+                                    <div class="contact-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <span contenteditable="false" data-id="contact-email">email@example.com</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-phone"></i>
+                                        <span contenteditable="false" data-id="contact-phone">+1 234 567 890</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-location-dot"></i>
+                                        <span contenteditable="false" data-id="contact-location">City, Country</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-globe"></i>
+                                        <span contenteditable="false" data-id="contact-website">yoursite.com</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fab fa-linkedin"></i>
+                                        <span contenteditable="false" data-id="contact-linkedin">linkedin.com/in/name</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fab fa-github"></i>
+                                        <span contenteditable="false" data-id="contact-github">github.com/name</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cv-sidebar-section">
+                                <h3 class="cv-sidebar-title" contenteditable="false" data-id="skills-title">
+                                    <i class="fas fa-star"></i> Skills
+                                </h3>
+                                <div class="skills-list" id="skillsList">
+                                    <div class="skill-item">
+                                        <div class="skill-header">
+                                            <span class="skill-name" contenteditable="false" data-id="skill-name-1">JavaScript</span>
+                                            <span class="skill-percent">90%</span>
+                                        </div>
+                                        <div class="skill-bar"><div class="skill-progress" style="width: 90%"></div></div>
+                                    </div>
+                                    <div class="skill-item">
+                                        <div class="skill-header">
+                                            <span class="skill-name" contenteditable="false" data-id="skill-name-2">Python</span>
+                                            <span class="skill-percent">85%</span>
+                                        </div>
+                                        <div class="skill-bar"><div class="skill-progress" style="width: 85%"></div></div>
+                                    </div>
+                                    <div class="skill-item">
+                                        <div class="skill-header">
+                                            <span class="skill-name" contenteditable="false" data-id="skill-name-3">React</span>
+                                            <span class="skill-percent">88%</span>
+                                        </div>
+                                        <div class="skill-bar"><div class="skill-progress" style="width: 88%"></div></div>
+                                    </div>
+                                    <div class="skill-item">
+                                        <div class="skill-header">
+                                            <span class="skill-name" contenteditable="false" data-id="skill-name-4">Node.js</span>
+                                            <span class="skill-percent">82%</span>
+                                        </div>
+                                        <div class="skill-bar"><div class="skill-progress" style="width: 82%"></div></div>
+                                    </div>
+                                    <div class="skill-item">
+                                        <div class="skill-header">
+                                            <span class="skill-name" contenteditable="false" data-id="skill-name-5">TypeScript</span>
+                                            <span class="skill-percent">80%</span>
+                                        </div>
+                                        <div class="skill-bar"><div class="skill-progress" style="width: 80%"></div></div>
+                                    </div>
+                                </div>
+                                <button class="cv-add-btn" onclick="addSkillItem()">
+                                    <i class="fas fa-plus"></i> Add Skill
+                                </button>
+                            </div>
+
+                            <div class="cv-sidebar-section">
+                                <h3 class="cv-sidebar-title" contenteditable="false" data-id="languages-title">
+                                    <i class="fas fa-language"></i> Languages
+                                </h3>
+                                <div class="languages-list" id="languagesList">
+                                    <div class="language-item">
+                                        <span contenteditable="false" data-id="lang-1">English</span>
+                                        <span class="lang-level" contenteditable="false" data-id="lang-level-1">Native</span>
+                                    </div>
+                                    <div class="language-item">
+                                        <span contenteditable="false" data-id="lang-2">Spanish</span>
+                                        <span class="lang-level" contenteditable="false" data-id="lang-level-2">Intermediate</span>
+                                    </div>
+                                </div>
+                                <button class="cv-add-btn" onclick="addLanguage()">
+                                    <i class="fas fa-plus"></i> Add Language
+                                </button>
+                            </div>
+                        </aside>
+
+                        <!-- Main CV -->
+                        <div class="cv-main">
+                            <header class="cv-header">
+                                <h1 class="cv-name" contenteditable="false" data-id="cv-name">Your Full Name</h1>
+                                <p class="cv-title" contenteditable="false" data-id="cv-title">Professional Title</p>
+                                <p class="cv-summary" contenteditable="false" data-id="cv-summary">
+                                    Passionate professional with X+ years of experience. Proven track record of achievements. 
+                                    Seeking to leverage expertise to drive innovation and growth.
+                                </p>
+                            </header>
+
+                            <div class="cv-sections" id="cvSections">
+                                <section class="cv-section" data-section="experience">
+                                    <div class="cv-section-header">
+                                        <span class="drag-handle" draggable="true"><i class="fas fa-grip-vertical"></i></span>
+                                        <h2 contenteditable="false" data-id="experience-title">
+                                            <i class="fas fa-briefcase"></i> Work Experience
+                                        </h2>
+                                        <button class="section-toggle" onclick="toggleSection(this)"><i class="fas fa-chevron-up"></i></button>
+                                    </div>
+                                    <div class="cv-section-content">
+                                        <div class="timeline" id="experienceTimeline">
+                                            <div class="timeline-item">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-content">
+                                                    <button class="delete-btn" onclick="deleteItem(this)"><i class="fas fa-trash-alt"></i></button>
+                                                    <div class="item-row">
+                                                        <div class="item-main">
+                                                            <h3 contenteditable="false" data-id="exp1-job">Senior Developer</h3>
+                                                            <p class="item-company" contenteditable="false" data-id="exp1-company">Tech Company Inc.</p>
+                                                        </div>
+                                                        <span class="item-date" contenteditable="false" data-id="exp1-date">2022 — Present</span>
+                                                    </div>
+                                                    <p class="item-location" contenteditable="false" data-id="exp1-location">
+                                                        <i class="fas fa-map-marker-alt"></i> San Francisco, CA
+                                                    </p>
+                                                    <ul class="item-list">
+                                                        <li contenteditable="false" data-id="exp1-desc1">Led microservices architecture serving 1M+ users</li>
+                                                        <li contenteditable="false" data-id="exp1-desc2">Reduced downtime by 40% through monitoring</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-item">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-content">
+                                                    <button class="delete-btn" onclick="deleteItem(this)"><i class="fas fa-trash-alt"></i></button>
+                                                    <div class="item-row">
+                                                        <div class="item-main">
+                                                            <h3 contenteditable="false" data-id="exp2-job">Full Stack Developer</h3>
+                                                            <p class="item-company" contenteditable="false" data-id="exp2-company">StartUp Solutions</p>
+                                                        </div>
+                                                        <span class="item-date" contenteditable="false" data-id="exp2-date">2020 — 2022</span>
+                                                    </div>
+                                                    <p class="item-location" contenteditable="false" data-id="exp2-location">
+                                                        <i class="fas fa-map-marker-alt"></i> New York, NY
+                                                    </p>
+                                                    <ul class="item-list">
+                                                        <li contenteditable="false" data-id="exp2-desc1">Built 3+ web applications from concept to deployment</li>
+                                                        <li contenteditable="false" data-id="exp2-desc2">Improved API response time by 60%</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class="cv-add-btn" onclick="addExperience()">
+                                            <i class="fas fa-plus"></i> Add Experience
+                                        </button>
+                                    </div>
+                                </section>
+
+                                <section class="cv-section" data-section="education">
+                                    <div class="cv-section-header">
+                                        <span class="drag-handle" draggable="true"><i class="fas fa-grip-vertical"></i></span>
+                                        <h2 contenteditable="false" data-id="education-title">
+                                            <i class="fas fa-graduation-cap"></i> Education
+                                        </h2>
+                                        <button class="section-toggle" onclick="toggleSection(this)"><i class="fas fa-chevron-up"></i></button>
+                                    </div>
+                                    <div class="cv-section-content">
+                                        <div class="timeline" id="educationTimeline">
+                                            <div class="timeline-item">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-content">
+                                                    <button class="delete-btn" onclick="deleteItem(this)"><i class="fas fa-trash-alt"></i></button>
+                                                    <div class="item-row">
+                                                        <div class="item-main">
+                                                            <h3 contenteditable="false" data-id="edu1-degree">BS Computer Science</h3>
+                                                            <p class="item-company" contenteditable="false" data-id="edu1-school">University of Technology</p>
+                                                        </div>
+                                                        <span class="item-date" contenteditable="false" data-id="edu1-date">2016 — 2020</span>
+                                                    </div>
+                                                    <p class="item-location" contenteditable="false" data-id="edu1-location">
+                                                        <i class="fas fa-map-marker-alt"></i> Boston, MA
+                                                    </p>
+                                                    <p class="item-desc" contenteditable="false" data-id="edu1-desc">
+                                                        GPA: 3.8/4.0 | Dean's List | Data Structures, Algorithms
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class="cv-add-btn" onclick="addEducation()">
+                                            <i class="fas fa-plus"></i> Add Education
+                                        </button>
+                                    </div>
+                                </section>
+
+                                <section class="cv-section" data-section="projects">
+                                    <div class="cv-section-header">
+                                        <span class="drag-handle" draggable="true"><i class="fas fa-grip-vertical"></i></span>
+                                        <h2 contenteditable="false" data-id="projects-title">
+                                            <i class="fas fa-rocket"></i> Projects
+                                        </h2>
+                                        <button class="section-toggle" onclick="toggleSection(this)"><i class="fas fa-chevron-up"></i></button>
+                                    </div>
+                                    <div class="cv-section-content">
+                                        <div class="projects-grid" id="projectsGrid">
+                                            <div class="project-card">
+                                                <button class="delete-btn" onclick="deleteItem(this)"><i class="fas fa-trash-alt"></i></button>
+                                                <div class="project-icon"><i class="fas fa-shopping-cart"></i></div>
+                                                <h3 contenteditable="false" data-id="proj1-name">E-Commerce Platform</h3>
+                                                <p contenteditable="false" data-id="proj1-desc">Full-stack solution with payment integration</p>
+                                                <div class="project-tags">
+                                                    <span contenteditable="false" data-id="proj1-tech1">React</span>
+                                                    <span contenteditable="false" data-id="proj1-tech2">Node.js</span>
+                                                </div>
+                                            </div>
+                                            <div class="project-card">
+                                                <button class="delete-btn" onclick="deleteItem(this)"><i class="fas fa-trash-alt"></i></button>
+                                                <div class="project-icon"><i class="fas fa-tasks"></i></div>
+                                                <h3 contenteditable="false" data-id="proj2-name">Task Manager</h3>
+                                                <p contenteditable="false" data-id="proj2-desc">Real-time collaboration tool</p>
+                                                <div class="project-tags">
+                                                    <span contenteditable="false" data-id="proj2-tech1">Vue.js</span>
+                                                    <span contenteditable="false" data-id="proj2-tech2">Firebase</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class="cv-add-btn" onclick="addProject()">
+                                            <i class="fas fa-plus"></i> Add Project
+                                        </button>
+                                    </div>
+                                </section>
+
+                                <section class="cv-section" data-section="certifications">
+                                    <div class="cv-section-header">
+                                        <span class="drag-handle" draggable="true"><i class="fas fa-grip-vertical"></i></span>
+                                        <h2 contenteditable="false" data-id="certs-title">
+                                            <i class="fas fa-certificate"></i> Certifications
+                                        </h2>
+                                        <button class="section-toggle" onclick="toggleSection(this)"><i class="fas fa-chevron-up"></i></button>
+                                    </div>
+                                    <div class="cv-section-content">
+                                        <div class="certs-list" id="certsList">
+                                            <div class="cert-item">
+                                                <button class="delete-btn" onclick="deleteItem(this)"><i class="fas fa-trash-alt"></i></button>
+                                                <div class="cert-icon"><i class="fab fa-aws"></i></div>
+                                                <div class="cert-info">
+                                                    <h4 contenteditable="false" data-id="cert1-name">AWS Solutions Architect</h4>
+                                                    <p contenteditable="false" data-id="cert1-date">2023</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class="cv-add-btn" onclick="addCertification()">
+                                            <i class="fas fa-plus"></i> Add Certification
+                                        </button>
+                                    </div>
+                                </section>
+
+                                <section class="cv-section" data-section="references">
+                                    <div class="cv-section-header">
+                                        <span class="drag-handle" draggable="true"><i class="fas fa-grip-vertical"></i></span>
+                                        <h2 contenteditable="false" data-id="references-title">
+                                            <i class="fas fa-user-check"></i> References
+                                        </h2>
+                                        <button class="section-toggle" onclick="toggleSection(this)"><i class="fas fa-chevron-up"></i></button>
+                                    </div>
+                                    <div class="cv-section-content">
+                                        <div class="references-list" id="referencesList">
+                                            <div class="reference-item">
+                                                <button class="delete-btn" onclick="deleteItem(this)"><i class="fas fa-trash-alt"></i></button>
+                                                <div class="ref-info">
+                                                    <h4 contenteditable="false" data-id="ref1-name">John Smith</h4>
+                                                    <p contenteditable="false" data-id="ref1-role">Senior Manager at Tech Corp</p>
+                                                    <p contenteditable="false" data-id="ref1-contact">john@email.com | +1 234 567 890</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class="cv-add-btn" onclick="addReference()">
+                                            <i class="fas fa-plus"></i> Add Reference
+                                        </button>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Panel -->
+        <div class="panel" id="templatesPanel">
+            <div class="panel-header">
+                <h2>Templates</h2>
+                <p>Choose from 20 professional templates</p>
+            </div>
+
+            <!-- Professional Category -->
+            <div class="template-category">
+                <h3><i class="fas fa-briefcase"></i> Professional</h3>
+                <div class="templates-grid">
+                    <div class="template-card active" onclick="applyTemplate('modern')">
+                        <div class="template-preview modern-preview"></div>
+                        <h3>Modern</h3>
+                        <p>Clean sidebar layout</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('executive')">
+                        <div class="template-preview executive-preview"></div>
+                        <h3>Executive</h3>
+                        <p>Sophisticated & premium</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('corporate')">
+                        <div class="template-preview corporate-preview"></div>
+                        <h3>Corporate</h3>
+                        <p>Business formal</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('manager')">
+                        <div class="template-preview manager-preview"></div>
+                        <h3>Manager</h3>
+                        <p>Leadership focused</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Creative Category -->
+            <div class="template-category">
+                <h3><i class="fas fa-palette"></i> Creative</h3>
+                <div class="templates-grid">
+                    <div class="template-card" onclick="applyTemplate('creative')">
+                        <div class="template-preview creative-preview"></div>
+                        <h3>Creative</h3>
+                        <p>Bold & colorful</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('designer')">
+                        <div class="template-preview designer-preview"></div>
+                        <h3>Designer</h3>
+                        <p>Portfolio-style</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('photographer')">
+                        <div class="template-preview photographer-preview"></div>
+                        <h3>Photographer</h3>
+                        <p>Image-focused</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('artist')">
+                        <div class="template-preview artist-preview"></div>
+                        <h3>Artist</h3>
+                        <p>Colorful & artistic</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Industry Category -->
+            <div class="template-category">
+                <h3><i class="fas fa-industry"></i> Industry-Specific</h3>
+                <div class="templates-grid">
+                    <div class="template-card" onclick="applyTemplate('tech')">
+                        <div class="template-preview tech-preview"></div>
+                        <h3>Tech/Developer</h3>
+                        <p>Code-themed dark</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('medical')">
+                        <div class="template-preview medical-preview"></div>
+                        <h3>Medical</h3>
+                        <p>Healthcare clean</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('legal')">
+                        <div class="template-preview legal-preview"></div>
+                        <h3>Legal</h3>
+                        <p>Formal & structured</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('academic')">
+                        <div class="template-preview academic-preview"></div>
+                        <h3>Academic</h3>
+                        <p>Research-focused</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('writer')">
+                        <div class="template-preview writer-preview"></div>
+                        <h3>Creative Writer</h3>
+                        <p>Editorial style</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layout Category -->
+            <div class="template-category">
+                <h3><i class="fas fa-th-large"></i> Layout Styles</h3>
+                <div class="templates-grid">
+                    <div class="template-card" onclick="applyTemplate('single')">
+                        <div class="template-preview single-preview"></div>
+                        <h3>Single Column</h3>
+                        <p>ATS-friendly classic</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('twocolumn')">
+                        <div class="template-preview twocolumn-preview"></div>
+                        <h3>Two Column</h3>
+                        <p>Classic split layout</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('infographic')">
+                        <div class="template-preview infographic-preview"></div>
+                        <h3>Infographic</h3>
+                        <p>Visual charts & graphs</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('timeline')">
+                        <div class="template-preview timeline-preview"></div>
+                        <h3>Timeline</h3>
+                        <p>Chronological focus</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('card')">
+                        <div class="template-preview card-preview"></div>
+                        <h3>Card-Based</h3>
+                        <p>Modern grid layout</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Category -->
+            <div class="template-category">
+                <h3><i class="fas fa-star"></i> Special</h3>
+                <div class="templates-grid">
+                    <div class="template-card" onclick="applyTemplate('graduate')">
+                        <div class="template-preview graduate-preview"></div>
+                        <h3>Fresh Graduate</h3>
+                        <p>Education-first</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('career')">
+                        <div class="template-preview career-preview"></div>
+                        <h3>Career Changer</h3>
+                        <p>Skills-focused</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('freelancer')">
+                        <div class="template-preview freelancer-preview"></div>
+                        <h3>Freelancer</h3>
+                        <p>Portfolio + CV</p>
+                    </div>
+                    <div class="template-card" onclick="applyTemplate('minimal')">
+                        <div class="template-preview minimal-preview"></div>
+                        <h3>Minimalist</h3>
+                        <p>Ultra-clean</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Design Panel -->
+        <div class="panel" id="designPanel">
+            <div class="panel-header">
+                <h2>Design</h2>
+                <p>Customize every aspect of your CV appearance</p>
+            </div>
+
+            <!-- Presets -->
+            <div class="design-section">
+                <h3><i class="fas fa-magic"></i> Quick Presets</h3>
+                <div class="presets-grid">
+                    <button class="preset-card" onclick="applyPreset('professional')">
+                        <div class="preset-preview" style="background: linear-gradient(135deg, #1e293b, #334155);"></div>
+                        <span>Professional</span>
+                    </button>
+                    <button class="preset-card" onclick="applyPreset('creative')">
+                        <div class="preset-preview" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"></div>
+                        <span>Creative</span>
+                    </button>
+                    <button class="preset-card" onclick="applyPreset('minimal')">
+                        <div class="preset-preview" style="background: linear-gradient(135deg, #f8fafc, #e2e8f0);"></div>
+                        <span>Minimal</span>
+                    </button>
+                    <button class="preset-card" onclick="applyPreset('bold')">
+                        <div class="preset-preview" style="background: linear-gradient(135deg, #ef4444, #f97316);"></div>
+                        <span>Bold</span>
+                    </button>
+                    <button class="preset-card" onclick="applyPreset('elegant')">
+                        <div class="preset-preview" style="background: linear-gradient(135deg, #1e1b4b, #4c1d95);"></div>
+                        <span>Elegant</span>
+                    </button>
+                    <button class="preset-card" onclick="applyPreset('nature')">
+                        <div class="preset-preview" style="background: linear-gradient(135deg, #065f46, #10b981);"></div>
+                        <span>Nature</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="design-grid">
+                <!-- Color Theme -->
+                <div class="design-card">
+                    <h3><i class="fas fa-palette"></i> Color Theme</h3>
+                    <div class="theme-colors">
+                        <button class="color-swatch active" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);" onclick="applyTheme('indigo')" title="Indigo"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #ec4899, #f43f5e);" onclick="applyTheme('rose')" title="Rose"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #10b981, #14b8a6);" onclick="applyTheme('emerald')" title="Emerald"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #f59e0b, #f97316);" onclick="applyTheme('amber')" title="Amber"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #3b82f6, #06b6d4);" onclick="applyTheme('sky')" title="Sky"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #8b5cf6, #d946ef);" onclick="applyTheme('violet')" title="Violet"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #14b8a6, #22d3ee);" onclick="applyTheme('teal')" title="Teal"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #f43f5e, #fb923c);" onclick="applyTheme('sunset')" title="Sunset"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #334155, #0f172a);" onclick="applyTheme('slate')" title="Slate"></button>
+                        <button class="color-swatch" style="background: linear-gradient(135deg, #000000, #1f2937);" onclick="applyTheme('dark')" title="Dark"></button>
+                    </div>
+                    <div class="custom-color-row">
+                        <label>Custom Primary</label>
+                        <input type="color" id="customPrimary" value="#6366f1" onchange="applyCustomTheme(this.value)">
+                    </div>
+                </div>
+
+                <!-- Typography -->
+                <div class="design-card">
+                    <h3><i class="fas fa-font"></i> Typography</h3>
+                    <div class="font-options">
+                        <button class="font-btn active" style="font-family: 'Inter'" onclick="applyFont('Inter')">Inter</button>
+                        <button class="font-btn" style="font-family: 'Georgia'" onclick="applyFont('Georgia')">Georgia</button>
+                        <button class="font-btn" style="font-family: 'Garamond'" onclick="applyFont('Garamond')">Garamond</button>
+                        <button class="font-btn" style="font-family: 'Arial'" onclick="applyFont('Arial')">Arial</button>
+                        <button class="font-btn" style="font-family: 'Verdana'" onclick="applyFont('Verdana')">Verdana</button>
+                        <button class="font-btn" style="font-family: 'Courier New'" onclick="applyFont('Courier New')">Courier</button>
+                    </div>
+                    <div class="slider-row">
+                        <label>Font Size</label>
+                        <input type="range" id="fontSizeSlider" min="12" max="18" value="14" onchange="applyFontSizeSlider(this.value)">
+                        <span id="fontSizeValue">14px</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>Font Weight</label>
+                        <input type="range" id="fontWeightSlider" min="300" max="800" step="100" value="400" onchange="applyFontWeight(this.value)">
+                        <span id="fontWeightValue">400</span>
+                    </div>
+                </div>
+
+                <!-- Font Pairing Suggestions -->
+                <div class="design-card">
+                    <h3><i class="fas fa-wand-magic-sparkles"></i> Font Pairings</h3>
+                    <p class="font-pairing-desc">Smart combinations for headings + body text</p>
+                    <div class="font-pairings-grid" id="fontPairingsGrid">
+                        <button class="font-pairing-card active" onclick="applyFontPairing('Inter', 'Georgia')">
+                            <span class="fp-heading" style="font-family:'Inter';font-weight:700;">Inter</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Georgia';">Georgia</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('Poppins', 'Garamond')">
+                            <span class="fp-heading" style="font-family:'Poppins';font-weight:700;">Poppins</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Garamond';">Garamond</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('Montserrat', 'Merriweather')">
+                            <span class="fp-heading" style="font-family:'Montserrat';font-weight:700;">Montserrat</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Merriweather';">Merriweather</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('Playfair Display', 'Lato')">
+                            <span class="fp-heading" style="font-family:'Playfair Display';font-weight:700;">Playfair</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Lato';">Lato</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('Raleway', 'EB Garamond')">
+                            <span class="fp-heading" style="font-family:'Raleway';font-weight:700;">Raleway</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'EB Garamond';">EB Garamond</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('DM Sans', 'Crimson Text')">
+                            <span class="fp-heading" style="font-family:'DM Sans';font-weight:700;">DM Sans</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Crimson Text';">Crimson</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('Work Sans', 'Libre Baskerville')">
+                            <span class="fp-heading" style="font-family:'Work Sans';font-weight:700;">Work Sans</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Libre Baskerville';">Baskerville</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('Outfit', 'Source Serif 4')">
+                            <span class="fp-heading" style="font-family:'Outfit';font-weight:700;">Outfit</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Source Serif 4';">Source Serif</span>
+                        </button>
+                        <button class="font-pairing-card" onclick="applyFontPairing('Space Grotesk', 'Nunito')">
+                            <span class="fp-heading" style="font-family:'Space Grotesk';font-weight:700;">Space</span>
+                            <span class="fp-sep">+</span>
+                            <span class="fp-body" style="font-family:'Nunito';">Nunito</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Advanced Typography -->
+                <div class="design-card">
+                    <h3><i class="fas fa-text-height"></i> Advanced Typography</h3>
+                    <div class="slider-row">
+                        <label>Line Height</label>
+                        <input type="range" id="lineHeightSlider" min="10" max="20" value="16" onchange="applyLineHeight(this.value)">
+                        <span id="lineHeightValue">1.6</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>Letter Spacing</label>
+                        <input type="range" id="letterSpacingSlider" min="-2" max="5" value="0" onchange="applyLetterSpacing(this.value)">
+                        <span id="letterSpacingValue">0px</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>Word Spacing</label>
+                        <input type="range" id="wordSpacingSlider" min="0" max="10" value="0" onchange="applyWordSpacing(this.value)">
+                        <span id="wordSpacingValue">0px</span>
+                    </div>
+                    <div class="size-options" style="margin-top: 12px;">
+                        <button class="size-btn" onclick="applyTextTransform('none')">Normal</button>
+                        <button class="size-btn" onclick="applyTextTransform('uppercase')">UPPER</button>
+                        <button class="size-btn" onclick="applyTextTransform('capitalize')">Capitalize</button>
+                    </div>
+                </div>
+
+                <!-- CV Language -->
+                <div class="design-card">
+                    <h3><i class="fas fa-language"></i> CV Language</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">Translate CV section headers</p>
+                    <div class="size-options" style="flex-wrap: wrap; gap: 6px;">
+                        <button class="size-btn active" onclick="setLanguage('en')">English</button>
+                        <button class="size-btn" onclick="setLanguage('es')">Espanol</button>
+                        <button class="size-btn" onclick="setLanguage('fr')">Francais</button>
+                        <button class="size-btn" onclick="setLanguage('de')">Deutsch</button>
+                        <button class="size-btn" onclick="setLanguage('pt')">Portugues</button>
+                        <button class="size-btn" onclick="setLanguage('ar')">العربية</button>
+                        <button class="size-btn" onclick="setLanguage('zh')">中文</button>
+                        <button class="size-btn" onclick="setLanguage('ja')">日本語</button>
+                    </div>
+                </div>
+
+                <!-- Border & Radius -->
+                <div class="design-card">
+                    <h3><i class="fas fa-vector-square"></i> Border & Radius</h3>
+                    <div class="size-options">
+                        <button class="size-btn" onclick="applyBorderRadius('0px')">None</button>
+                        <button class="size-btn" onclick="applyBorderRadius('8px')">Small</button>
+                        <button class="size-btn active" onclick="applyBorderRadius('16px')">Medium</button>
+                        <button class="size-btn" onclick="applyBorderRadius('24px')">Large</button>
+                        <button class="size-btn" onclick="applyBorderRadius('50%')">Full</button>
+                    </div>
+                    <div class="slider-row">
+                        <label>Border Radius</label>
+                        <input type="range" id="borderRadiusSlider" min="0" max="30" value="16" onchange="applyBorderRadiusSlider(this.value)">
+                        <span id="borderRadiusValue">16px</span>
+                    </div>
+                    <div class="custom-color-row">
+                        <label>Border Color</label>
+                        <input type="color" id="borderColorPicker" value="#e4e4e7" onchange="applyBorderColor(this.value)">
+                    </div>
+                </div>
+
+                <!-- Shadows -->
+                <div class="design-card">
+                    <h3><i class="fas fa-clone"></i> Shadows</h3>
+                    <div class="size-options">
+                        <button class="size-btn" onclick="applyShadow('none')">None</button>
+                        <button class="size-btn" onclick="applyShadow('sm')">Soft</button>
+                        <button class="size-btn active" onclick="applyShadow('md')">Medium</button>
+                        <button class="size-btn" onclick="applyShadow('lg')">Hard</button>
+                        <button class="size-btn" onclick="applyShadow('glow')">Glow</button>
+                    </div>
+                    <div class="slider-row">
+                        <label>Shadow Intensity</label>
+                        <input type="range" id="shadowIntensitySlider" min="0" max="100" value="50" onchange="applyShadowIntensity(this.value)">
+                        <span id="shadowIntensityValue">50%</span>
+                    </div>
+                    <div class="custom-color-row">
+                        <label>Shadow Color</label>
+                        <input type="color" id="shadowColorPicker" value="#000000" onchange="applyShadowColor(this.value)">
+                    </div>
+                </div>
+
+                <!-- Layout Controls -->
+                <div class="design-card">
+                    <h3><i class="fas fa-ruler-combined"></i> Layout Controls</h3>
+                    <div class="slider-row">
+                        <label>CV Width</label>
+                        <input type="range" id="cvWidthSlider" min="700" max="1100" value="900" onchange="applyCVWidth(this.value)">
+                        <span id="cvWidthValue">900px</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>CV Height</label>
+                        <input type="range" id="cvHeightSlider" min="800" max="1400" value="1000" onchange="applyCVHeight(this.value)">
+                        <span id="cvHeightValue">1000px</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>Column Gap</label>
+                        <input type="range" id="columnGapSlider" min="0" max="50" value="25" onchange="applyColumnGap(this.value)">
+                        <span id="columnGapValue">25px</span>
+                    </div>
+                    <div class="spacing-options" style="margin-top: 12px;">
+                        <button class="spacing-btn" onclick="applySpacing('15px')">Compact</button>
+                        <button class="spacing-btn active" onclick="applySpacing('25px')">Normal</button>
+                        <button class="spacing-btn" onclick="applySpacing('35px')">Spacious</button>
+                    </div>
+                </div>
+
+                <!-- Margin & Padding -->
+                <div class="design-card">
+                    <h3><i class="fas fa-expand-arrows-alt"></i> Margin & Padding</h3>
+                    <div class="slider-row">
+                        <label>CV Margin</label>
+                        <input type="range" id="cvMarginSlider" min="0" max="40" value="0" onchange="applyCVMargin(this.value)">
+                        <span id="cvMarginValue">0px</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>Content Padding</label>
+                        <input type="range" id="contentPaddingSlider" min="10" max="50" value="32" onchange="applyContentPadding(this.value)">
+                        <span id="contentPaddingValue">32px</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>Section Gap</label>
+                        <input type="range" id="sectionGapSlider" min="10" max="50" value="25" onchange="applySectionGap(this.value)">
+                        <span id="sectionGapValue">25px</span>
+                    </div>
+                </div>
+
+                <!-- Visual Effects -->
+                <div class="design-card">
+                    <h3><i class="fas fa-wand-magic-sparkles"></i> Visual Effects</h3>
+                    <div class="slider-row">
+                        <label>Blur Intensity</label>
+                        <input type="range" id="blurSlider" min="0" max="30" value="20" onchange="applyBlur(this.value)">
+                        <span id="blurValue">20px</span>
+                    </div>
+                    <div class="slider-row">
+                        <label>Gradient Direction</label>
+                        <input type="range" id="gradientDirSlider" min="0" max="360" value="135" onchange="applyGradientDirection(this.value)">
+                        <span id="gradientDirValue">135°</span>
+                    </div>
+                    <div class="size-options" style="margin-top: 12px;">
+                        <button class="size-btn" onclick="applyAnimationSpeed('slow')">Slow</button>
+                        <button class="size-btn active" onclick="applyAnimationSpeed('normal')">Normal</button>
+                        <button class="size-btn" onclick="applyAnimationSpeed('fast')">Fast</button>
+                    </div>
+                    <div class="toggle-row" style="margin-top: 12px;">
+                        <label>Hover Effects</label>
+                        <input type="checkbox" id="hoverEffectsToggle" checked onchange="toggleHoverEffects(this.checked)">
+                    </div>
+                </div>
+
+                <!-- Section Styling -->
+                <div class="design-card">
+                    <h3><i class="fas fa-layer-group"></i> Section Styling</h3>
+                    <label class="small-label">Section Dividers</label>
+                    <div class="divider-options">
+                        <button class="divider-btn active" onclick="applySectionDivider('line')">
+                            <div class="divider-preview" style="border-top: 2px solid currentColor;"></div>
+                        </button>
+                        <button class="divider-btn" onclick="applySectionDivider('dots')">
+                            <div class="divider-preview" style="border-top: 2px dotted currentColor;"></div>
+                        </button>
+                        <button class="divider-btn" onclick="applySectionDivider('dashed')">
+                            <div class="divider-preview" style="border-top: 2px dashed currentColor;"></div>
+                        </button>
+                        <button class="divider-btn" onclick="applySectionDivider('none')">
+                            <div class="divider-preview" style="border-top: none;"></div>
+                        </button>
+                    </div>
+                    <label class="small-label">Header Style</label>
+                    <div class="size-options">
+                        <button class="size-btn active" onclick="applyHeaderStyle('underline')">Underline</button>
+                        <button class="size-btn" onclick="applyHeaderStyle('background')">Background</button>
+                        <button class="size-btn" onclick="applyHeaderStyle('border-left')">Left Border</button>
+                    </div>
+                    <label class="small-label">Timeline Style</label>
+                    <div class="size-options">
+                        <button class="size-btn active" onclick="applyTimelineStyle('dots')">Dots</button>
+                        <button class="size-btn" onclick="applyTimelineStyle('arrows')">Arrows</button>
+                        <button class="size-btn" onclick="applyTimelineStyle('squares')">Squares</button>
+                    </div>
+                </div>
+
+                <!-- Card Styling -->
+                <div class="design-card">
+                    <h3><i class="fas fa-id-card"></i> Card Styling</h3>
+                    <label class="small-label">Timeline Content</label>
+                    <div class="size-options">
+                        <button class="size-btn" onclick="applyCardStyle('flat')">Flat</button>
+                        <button class="size-btn active" onclick="applyCardStyle('elevated')">Elevated</button>
+                        <button class="size-btn" onclick="applyCardStyle('outlined')">Outlined</button>
+                        <button class="size-btn" onclick="applyCardStyle('filled')">Filled</button>
+                    </div>
+                    <label class="small-label">Project Cards</label>
+                    <div class="size-options">
+                        <button class="size-btn" onclick="applyProjectCardStyle('flat')">Flat</button>
+                        <button class="size-btn active" onclick="applyProjectCardStyle('elevated')">Elevated</button>
+                        <button class="size-btn" onclick="applyProjectCardStyle('outlined')">Outlined</button>
+                    </div>
+                    <div class="slider-row">
+                        <label>Card Padding</label>
+                        <input type="range" id="cardPaddingSlider" min="10" max="30" value="16" onchange="applyCardPadding(this.value)">
+                        <span id="cardPaddingValue">16px</span>
+                    </div>
+                </div>
+
+                <!-- Sidebar Styling -->
+                <div class="design-card">
+                    <h3><i class="fas fa-bars"></i> Sidebar Styling</h3>
+                    <div class="slider-row">
+                        <label>Sidebar Width</label>
+                        <input type="range" id="sidebarWidthSlider" min="220" max="320" value="280" onchange="applySidebarWidth(this.value)">
+                        <span id="sidebarWidthValue">280px</span>
+                    </div>
+                    <label class="small-label">Sidebar Style</label>
+                    <div class="size-options">
+                        <button class="size-btn active" onclick="applySidebarStyle('gradient')">Gradient</button>
+                        <button class="size-btn" onclick="applySidebarStyle('solid')">Solid</button>
+                        <button class="size-btn" onclick="applySidebarStyle('transparent')">Transparent</button>
+                    </div>
+                    <div class="custom-color-row">
+                        <label>Sidebar Color</label>
+                        <input type="color" id="sidebarColorPicker" value="#6366f1" onchange="applySidebarColor(this.value)">
+                    </div>
+                </div>
+
+                <!-- Background -->
+                <div class="design-card">
+                    <h3><i class="fas fa-image"></i> Background</h3>
+                    <div class="pattern-grid">
+                        <button class="pattern-btn active" onclick="applyBackground('none')" title="None">
+                            <i class="fas fa-ban"></i>
+                        </button>
+                        <button class="pattern-btn" onclick="applyBackground('dots')" title="Dots">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                        <button class="pattern-btn" onclick="applyBackground('lines')" title="Lines">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button class="pattern-btn" onclick="applyBackground('grid')" title="Grid">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button class="pattern-btn" onclick="applyBackground('diagonal')" title="Diagonal">
+                            <i class="fas fa-slash"></i>
+                        </button>
+                        <button class="pattern-btn" onclick="applyBackground('cross')" title="Cross">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="gradient-row">
+                        <label>Gradient</label>
+                        <select id="gradientSelect" class="tool-select" onchange="applyGradient(this.value)">
+                            <option value="none">None</option>
+                            <option value="linear-gradient(135deg, #667eea 0%, #764ba2 100%)">Purple Haze</option>
+                            <option value="linear-gradient(135deg, #f093fb 0%, #f5576c 0%)">Pink Blush</option>
+                            <option value="linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)">Ocean Breeze</option>
+                            <option value="linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)">Fresh Green</option>
+                            <option value="linear-gradient(135deg, #fa709a 0%, #fee140 100%)">Sunset Glow</option>
+                            <option value="linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)">Cotton Candy</option>
+                        </select>
+                    </div>
+                    <div class="slider-row">
+                        <label>Background Opacity</label>
+                        <input type="range" id="bgOpacitySlider" min="0" max="100" value="100" onchange="applyBgOpacity(this.value)">
+                        <span id="bgOpacityValue">100%</span>
+                    </div>
+                </div>
+
+                <!-- Reset All -->
+                <div class="design-card reset-card">
+                    <h3><i class="fas fa-undo"></i> Reset</h3>
+                    <p>Reset all design settings to default</p>
+                    <button class="tool-btn reset-btn" onclick="resetAllDesign()">
+                        <i class="fas fa-trash-alt"></i> Reset All Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sections Panel -->
+        <div class="panel" id="sectionsPanel">
+            <div class="panel-header">
+                <h2>Sections</h2>
+                <p>Manage and add custom sections to your CV</p>
+            </div>
+
+            <div class="sections-grid">
+                <!-- Toggle Existing Sections -->
+                <div class="sections-card">
+                    <h3><i class="fas fa-eye"></i> Toggle Sections</h3>
+                    <p class="sections-card-desc">Show or hide sections on your CV</p>
+                    <div class="sections-toggle-list" id="sectionsToggleList">
+                        <div class="sections-toggle-item">
+                            <label class="sections-switch">
+                                <input type="checkbox" checked onchange="toggleCVSection('experience', this.checked)">
+                                <span class="sections-slider"></span>
+                            </label>
+                            <span><i class="fas fa-briefcase"></i> Work Experience</span>
+                        </div>
+                        <div class="sections-toggle-item">
+                            <label class="sections-switch">
+                                <input type="checkbox" checked onchange="toggleCVSection('education', this.checked)">
+                                <span class="sections-slider"></span>
+                            </label>
+                            <span><i class="fas fa-graduation-cap"></i> Education</span>
+                        </div>
+                        <div class="sections-toggle-item">
+                            <label class="sections-switch">
+                                <input type="checkbox" checked onchange="toggleCVSection('projects', this.checked)">
+                                <span class="sections-slider"></span>
+                            </label>
+                            <span><i class="fas fa-folder-open"></i> Projects</span>
+                        </div>
+                        <div class="sections-toggle-item">
+                            <label class="sections-switch">
+                                <input type="checkbox" checked onchange="toggleCVSection('certifications', this.checked)">
+                                <span class="sections-slider"></span>
+                            </label>
+                            <span><i class="fas fa-certificate"></i> Certifications</span>
+                        </div>
+                        <div class="sections-toggle-item">
+                            <label class="sections-switch">
+                                <input type="checkbox" checked onchange="toggleCVSection('references', this.checked)">
+                                <span class="sections-slider"></span>
+                            </label>
+                            <span><i class="fas fa-users"></i> References</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Custom Sections -->
+                <div class="sections-card">
+                    <h3><i class="fas fa-plus-circle"></i> Add Custom Section</h3>
+                    <p class="sections-card-desc">Choose a preset or create your own</p>
+                    <div class="sections-presets">
+                        <button class="sections-preset-btn" onclick="addCustomSection('hobbies')">
+                            <i class="fas fa-heart"></i>
+                            <span>Hobbies</span>
+                        </button>
+                        <button class="sections-preset-btn" onclick="addCustomSection('languages')">
+                            <i class="fas fa-language"></i>
+                            <span>Languages</span>
+                        </button>
+                        <button class="sections-preset-btn" onclick="addCustomSection('volunteer')">
+                            <i class="fas fa-hand-holding-heart"></i>
+                            <span>Volunteer</span>
+                        </button>
+                        <button class="sections-preset-btn" onclick="addCustomSection('awards')">
+                            <i class="fas fa-award"></i>
+                            <span>Awards</span>
+                        </button>
+                        <button class="sections-preset-btn" onclick="addCustomSection('interests')">
+                            <i class="fas fa-star"></i>
+                            <span>Interests</span>
+                        </button>
+                        <button class="sections-preset-btn" onclick="addCustomSection('publications')">
+                            <i class="fas fa-book"></i>
+                            <span>Publications</span>
+                        </button>
+                        <button class="sections-preset-btn" onclick="addCustomSection('custom')">
+                            <i class="fas fa-pen"></i>
+                            <span>Custom</span>
+                        </button>
+                    </div>
+                    <div class="sections-custom-form" id="customSectionForm" style="display: none;">
+                        <input type="text" id="customSectionTitle" placeholder="Enter section title..." />
+                        <div class="sections-custom-actions">
+                            <button class="sections-btn-cancel" onclick="hideCustomForm()">Cancel</button>
+                            <button class="sections-btn-add" onclick="addCustomSectionFromInput()">Add Section</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Custom Sections -->
+                <div class="sections-card sections-card-full">
+                    <h3><i class="fas fa-list"></i> Active Custom Sections</h3>
+                    <p class="sections-card-desc">Drag to reorder, click to remove</p>
+                    <div class="sections-active-list" id="activeSectionsList">
+                        <div class="sections-empty">
+                            <i class="fas fa-inbox"></i>
+                            <span>No custom sections added yet</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Text Formatting Toolbar -->
+    <div class="floating-toolbar" id="floatingToolbar">
+        <div class="toolbar-group">
+            <button class="toolbar-btn" onclick="formatText('bold')" title="Bold (Ctrl+B)">
+                <i class="fas fa-bold"></i>
+            </button>
+            <button class="toolbar-btn" onclick="formatText('italic')" title="Italic (Ctrl+I)">
+                <i class="fas fa-italic"></i>
+            </button>
+            <button class="toolbar-btn" onclick="formatText('underline')" title="Underline (Ctrl+U)">
+                <i class="fas fa-underline"></i>
+            </button>
+            <button class="toolbar-btn" onclick="formatText('strikeThrough')" title="Strikethrough">
+                <i class="fas fa-strikethrough"></i>
+            </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+            <button class="toolbar-btn" onclick="formatText('justifyLeft')" title="Align Left">
+                <i class="fas fa-align-left"></i>
+            </button>
+            <button class="toolbar-btn" onclick="formatText('justifyCenter')" title="Align Center">
+                <i class="fas fa-align-center"></i>
+            </button>
+            <button class="toolbar-btn" onclick="formatText('justifyRight')" title="Align Right">
+                <i class="fas fa-align-right"></i>
+            </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+            <button class="toolbar-btn" onclick="formatText('insertUnorderedList')" title="Bullet List">
+                <i class="fas fa-list-ul"></i>
+            </button>
+            <button class="toolbar-btn" onclick="formatText('insertOrderedList')" title="Numbered List">
+                <i class="fas fa-list-ol"></i>
+            </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+            <div class="toolbar-color-wrapper">
+                <button class="toolbar-btn" title="Text Color">
+                    <i class="fas fa-font"></i>
+                    <div class="color-indicator" id="textColorIndicator" style="background: #000;"></div>
+                </button>
+                <input type="color" id="textColorPicker" value="#000000" onchange="applyTextColor(this.value)">
+            </div>
+            <div class="toolbar-color-wrapper">
+                <button class="toolbar-btn" title="Highlight Color">
+                    <i class="fas fa-highlighter"></i>
+                    <div class="color-indicator" id="highlightColorIndicator" style="background: #ffff00;"></div>
+                </button>
+                <input type="color" id="highlightColorPicker" value="#ffff00" onchange="applyHighlightColor(this.value)">
+            </div>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+            <button class="toolbar-btn" onclick="insertLink()" title="Insert Link">
+                <i class="fas fa-link"></i>
+            </button>
+            <button class="toolbar-btn" onclick="removeFormatting()" title="Clear Formatting">
+                <i class="fas fa-text-slash"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Content Tools Panel -->
+    <div class="content-tools-panel" id="contentToolsPanel">
+        <div class="tools-header">
+            <h3><i class="fas fa-tools"></i> Content Tools</h3>
+            <button class="tools-close" onclick="toggleContentTools()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="tools-body">
+            <!-- Skill Level Editor -->
+            <div class="tool-section">
+                <h4><i class="fas fa-sliders-h"></i> Skill Level</h4>
+                <div class="skill-editor">
+                    <select id="skillSelect" class="tool-select">
+                        <option value="">Select Skill</option>
+                    </select>
+                    <div class="skill-slider-wrapper">
+                        <input type="range" id="skillSlider" min="0" max="100" value="50" class="skill-slider">
+                        <span id="skillValue">50%</span>
+                    </div>
+                    <button class="tool-btn" onclick="updateSkillLevel()">Update</button>
+                </div>
+            </div>
+
+            <!-- Date Picker -->
+            <div class="tool-section">
+                <h4><i class="fas fa-calendar"></i> Date Picker</h4>
+                <div class="date-editor">
+                    <input type="month" id="dateStart" class="tool-input">
+                    <span>to</span>
+                    <input type="month" id="dateEnd" class="tool-input">
+                    <button class="tool-btn" onclick="insertDate()">Insert</button>
+                </div>
+            </div>
+
+            <!-- Emoji Picker -->
+            <div class="tool-section">
+                <h4><i class="fas fa-smile"></i> Emoji</h4>
+                <div class="emoji-grid">
+                    <button onclick="insertEmoji('⭐')">⭐</button>
+                    <button onclick="insertEmoji('🚀')">🚀</button>
+                    <button onclick="insertEmoji('💡')">💡</button>
+                    <button onclick="insertEmoji('🎯')">🎯</button>
+                    <button onclick="insertEmoji('✅')">✅</button>
+                    <button onclick="insertEmoji('📊')">📊</button>
+                    <button onclick="insertEmoji('🏆')">🏆</button>
+                    <button onclick="insertEmoji('💼')">💼</button>
+                    <button onclick="insertEmoji('📈')">📈</button>
+                    <button onclick="insertEmoji('🔥')">🔥</button>
+                    <button onclick="insertEmoji('💪')">💪</button>
+                    <button onclick="insertEmoji('🤝')">🤝</button>
+                    <button onclick="insertEmoji('📋')">📋</button>
+                    <button onclick="insertEmoji('💻')">💻</button>
+                    <button onclick="insertEmoji('🎓')">🎓</button>
+                    <button onclick="insertEmoji('🌟')">🌟</button>
+                </div>
+            </div>
+
+            <!-- Text Suggestions -->
+            <div class="tool-section">
+                <h4><i class="fas fa-lightbulb"></i> Quick Text</h4>
+                <div class="suggestions-list">
+                    <button class="suggestion-btn" onclick="insertSuggestion('Led a team of X members to achieve Y% increase in productivity')">
+                        Led team achievement
+                    </button>
+                    <button class="suggestion-btn" onclick="insertSuggestion('Reduced costs by X% through process optimization')">
+                        Cost reduction
+                    </button>
+                    <button class="suggestion-btn" onclick="insertSuggestion('Implemented new system resulting in X% improvement')">
+                        System implementation
+                    </button>
+                    <button class="suggestion-btn" onclick="insertSuggestion('Collaborated with cross-functional teams to deliver projects on time')">
+                        Cross-functional
+                    </button>
+                    <button class="suggestion-btn" onclick="insertSuggestion('Mentored junior team members and conducted code reviews')">
+                        Mentoring
+                    </button>
+                    <button class="suggestion-btn" onclick="insertSuggestion('Spearheaded initiative that resulted in X% increase in revenue')">
+                        Revenue growth
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Features Panel -->
+    <div class="advanced-panel" id="advancedPanel">
+        <div class="tools-header">
+            <h3><i class="fas fa-cog"></i> Advanced</h3>
+            <button class="tools-close" onclick="toggleAdvancedPanel()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="tools-body">
+            <!-- Auto-save Status -->
+            <div class="tool-section">
+                <h4><i class="fas fa-cloud"></i> Auto-Save</h4>
+                <div class="auto-save-status">
+                    <span class="status-dot" id="autoSaveDot"></span>
+                    <span id="autoSaveText">All changes saved</span>
+                </div>
+                <button class="tool-btn" onclick="toggleAutoSave()">
+                    <i class="fas fa-sync"></i> Toggle Auto-Save
+                </button>
+            </div>
+
+            <!-- Version History -->
+            <div class="tool-section">
+                <h4><i class="fas fa-history"></i> Version History</h4>
+                <div class="version-list" id="versionList">
+                    <p class="no-versions">No versions saved yet</p>
+                </div>
+                <button class="tool-btn" onclick="saveVersion()">
+                    <i class="fas fa-save"></i> Save Version
+                </button>
+            </div>
+
+            <!-- Import/Export JSON -->
+            <div class="tool-section">
+                <h4><i class="fas fa-database"></i> Data Backup</h4>
+                <div class="backup-buttons">
+                    <button class="tool-btn" onclick="exportJSON()">
+                        <i class="fas fa-download"></i> Export JSON
+                    </button>
+                    <button class="tool-btn" onclick="document.getElementById('jsonImport').click()">
+                        <i class="fas fa-upload"></i> Import JSON
+                    </button>
+                    <input type="file" id="jsonImport" accept=".json" style="display:none" onchange="importJSON(event)">
+                </div>
+            </div>
+
+            <!-- Word Count -->
+            <div class="tool-section">
+                <h4><i class="fas fa-text-width"></i> Word Count</h4>
+                <div class="word-count-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Words:</span>
+                        <span class="stat-value" id="wordCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Characters:</span>
+                        <span class="stat-value" id="charCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Lines:</span>
+                        <span class="stat-value" id="lineCount">0</span>
+                    </div>
+                </div>
+                <button class="tool-btn" onclick="updateWordCount()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+            </div>
+
+            <!-- ATS Score -->
+            <div class="tool-section">
+                <h4><i class="fas fa-chart-bar"></i> ATS Score</h4>
+                <div class="ats-score-display">
+                    <div class="ats-circle" id="atsCircle">
+                        <span id="atsScore">0</span>
+                    </div>
+                    <p id="atsAdvice">Run check to analyze your resume</p>
+                </div>
+                <button class="tool-btn" onclick="calculateATSScore()">
+                    <i class="fas fa-play"></i> Run ATS Check
+                </button>
+            </div>
+
+            <!-- Section Visibility -->
+            <div class="tool-section">
+                <h4><i class="fas fa-eye"></i> Section Visibility</h4>
+                <div class="visibility-toggles">
+                    <label class="toggle-item">
+                        <input type="checkbox" checked onchange="toggleSectionVisibility('experience', this.checked)">
+                        <span>Work Experience</span>
+                    </label>
+                    <label class="toggle-item">
+                        <input type="checkbox" checked onchange="toggleSectionVisibility('education', this.checked)">
+                        <span>Education</span>
+                    </label>
+                    <label class="toggle-item">
+                        <input type="checkbox" checked onchange="toggleSectionVisibility('projects', this.checked)">
+                        <span>Projects</span>
+                    </label>
+                    <label class="toggle-item">
+                        <input type="checkbox" checked onchange="toggleSectionVisibility('certifications', this.checked)">
+                        <span>Certifications</span>
+                    </label>
+                    <label class="toggle-item">
+                        <input type="checkbox" checked onchange="toggleSectionVisibility('references', this.checked)">
+                        <span>References</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Sidebar Position -->
+            <div class="tool-section">
+                <h4><i class="fas fa-arrows-alt-h"></i> Sidebar Position</h4>
+                <div class="position-buttons">
+                    <button class="tool-btn active" onclick="setSidebarPosition('left')">
+                        <i class="fas fa-arrow-left"></i> Left
+                    </button>
+                    <button class="tool-btn" onclick="setSidebarPosition('right')">
+                        Right <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Writing Assistant -->
+    <div class="ai-overlay" id="aiOverlay" onclick="closeAIAssistant()"></div>
+    <div class="ai-assistant" id="aiAssistant">
+        <div class="ai-header">
+            <div class="ai-header-left">
+                <div class="ai-avatar">
+                    <i class="fas fa-robot"></i>
+                    <div class="ai-pulse"></div>
+                </div>
+                <div class="ai-header-info">
+                    <h3>AI Writing Assistant</h3>
+                    <span class="ai-status"><span class="ai-status-dot"></span> Ready to help</span>
+                </div>
+            </div>
+            <button class="ai-close-btn" onclick="closeAIAssistant()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="ai-quick-actions">
+            <button class="ai-quick-btn" onclick="aiQuickAction('summary')">
+                <i class="fas fa-align-left"></i>
+                <span>Write Summary</span>
+            </button>
+            <button class="ai-quick-btn" onclick="aiQuickAction('experience')">
+                <i class="fas fa-briefcase"></i>
+                <span>Improve Experience</span>
+            </button>
+            <button class="ai-quick-btn" onclick="aiQuickAction('skills')">
+                <i class="fas fa-star"></i>
+                <span>Suggest Skills</span>
+            </button>
+            <button class="ai-quick-btn" onclick="aiQuickAction('verbs')">
+                <i class="fas fa-bolt"></i>
+                <span>Action Verbs</span>
+            </button>
+            <button class="ai-quick-btn" onclick="aiQuickAction('keywords')">
+                <i class="fas fa-tags"></i>
+                <span>Keywords</span>
+            </button>
+            <button class="ai-quick-btn" onclick="aiQuickAction('ats')">
+                <i class="fas fa-shield-halved"></i>
+                <span>ATS Optimize</span>
+            </button>
+        </div>
+
+        <div class="ai-chat-container" id="aiChatContainer">
+            <div class="ai-message ai-message-ai">
+                <div class="ai-message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="ai-message-content">
+                    <p>Hello! I'm your AI Writing Assistant. I can help you:</p>
+                    <ul>
+                        <li>Write a compelling professional summary</li>
+                        <li>Improve your experience bullet points</li>
+                        <li>Suggest relevant skills for your industry</li>
+                        <li>Generate powerful action verbs</li>
+                        <li>Optimize for ATS systems</li>
+                    </ul>
+                    <p>What would you like help with?</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-input-container">
+            <div class="ai-context-badge" id="aiContextBadge" style="display: none;">
+                <i class="fas fa-link"></i>
+                <span id="aiContextText">Context: Summary</span>
+                <button onclick="clearAIContext()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="ai-input-wrapper">
+                <textarea id="aiInput" placeholder="Ask me anything about your CV..." rows="1" onkeydown="handleAIInputKeydown(event)"></textarea>
+                <button class="ai-send-btn" onclick="sendAIMessage()" id="aiSendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="ai-input-hints">
+                <span>Press Enter to send</span>
+                <span>Shift+Enter for new line</span>
+            </div>
+        </div>
+</div>
+
+    <!-- Version History Timeline -->
+    <div class="version-overlay" id="versionOverlay" onclick="closeVersionHistory()"></div>
+    <div class="version-history" id="versionHistory">
+        <div class="version-header">
+            <div class="version-header-left">
+                <div class="version-icon">
+                    <i class="fas fa-clock-rotate-left"></i>
+                </div>
+                <div class="version-header-info">
+                    <h3>Version History</h3>
+                    <span class="version-count" id="versionCount">0 versions saved</span>
+                </div>
+            </div>
+            <button class="version-close-btn" onclick="closeVersionHistory()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="version-toolbar">
+            <button class="version-tool-btn active" onclick="filterVersions('all')">
+                <i class="fas fa-clock"></i> All
+            </button>
+            <button class="version-tool-btn" onclick="filterVersions('manual')">
+                <i class="fas fa-bookmark"></i> Saved
+            </button>
+            <button class="version-tool-btn" onclick="filterVersions('auto')">
+                <i class="fas fa-rotate"></i> Auto
+            </button>
+            <div class="version-toolbar-right">
+                <button class="version-save-btn" onclick="saveVersionManually()">
+                    <i class="fas fa-plus"></i> Save Current
+                </button>
+            </div>
+        </div>
+
+        <div class="version-timeline" id="versionTimeline">
+            <div class="version-empty" id="versionEmpty">
+                <div class="version-empty-icon">
+                    <i class="fas fa-clock-rotate-left"></i>
+                </div>
+                <h4>No versions yet</h4>
+                <p>Start editing your CV and versions will be saved automatically</p>
+                <button class="version-save-btn" onclick="saveVersionManually()">
+                    <i class="fas fa-bookmark"></i> Save First Version
+                </button>
+            </div>
+        </div>
+
+        <div class="version-footer">
+            <div class="version-stats">
+                <span><i class="fas fa-database"></i> Storage: <strong id="storageUsed">0 KB</strong></span>
+                <span><i class="fas fa-layer-group"></i> Max: <strong>50 versions</strong></span>
+            </div>
+            <button class="version-clear-btn" onclick="clearAllVersions()">
+                <i class="fas fa-trash-alt"></i> Clear All
+            </button>
+        </div>
+    </div>
+
+    <!-- LinkedIn Import Modal -->
+    <div class="linkedin-overlay" id="linkedinOverlay" onclick="closeLinkedInImport()"></div>
+    <div class="linkedin-modal" id="linkedinModal">
+        <div class="linkedin-header">
+            <div class="linkedin-header-left">
+                <div class="linkedin-logo">
+                    <i class="fab fa-linkedin"></i>
+                </div>
+                <div class="linkedin-header-info">
+                    <h3>Import from LinkedIn</h3>
+                    <span>Quickly populate your CV with LinkedIn data</span>
+                </div>
+            </div>
+            <button class="linkedin-close-btn" onclick="closeLinkedInImport()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="linkedin-body">
+            <!-- Method Selection -->
+            <div class="linkedin-methods">
+                <button class="linkedin-method active" onclick="switchLinkedInMethod('url')" data-method="url">
+                    <i class="fas fa-link"></i>
+                    <span>LinkedIn URL</span>
+                </button>
+                <button class="linkedin-method" onclick="switchLinkedInMethod('paste')" data-method="paste">
+                    <i class="fas fa-paste"></i>
+                    <span>Paste Profile</span>
+                </button>
+                <button class="linkedin-method" onclick="switchLinkedInMethod('json')" data-method="json">
+                    <i class="fas fa-code"></i>
+                    <span>JSON Export</span>
+                </button>
+            </div>
+
+            <!-- URL Method -->
+            <div class="linkedin-method-content active" id="linkedinUrlMethod">
+                <div class="linkedin-input-group">
+                    <label>LinkedIn Profile URL</label>
+                    <div class="linkedin-input-wrapper">
+                        <i class="fab fa-linkedin"></i>
+                        <input type="url" id="linkedinUrl" placeholder="https://linkedin.com/in/yourprofile" />
+                    </div>
+                    <span class="linkedin-hint">Paste your full LinkedIn profile URL</span>
+                </div>
+                <button class="linkedin-import-btn" onclick="importFromLinkedInUrl()">
+                    <i class="fas fa-file-import"></i>
+                    Import Profile
+                </button>
+                <div class="linkedin-privacy">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>Your data stays in your browser. We never send it to any server.</span>
+                </div>
+            </div>
+
+            <!-- Paste Method -->
+            <div class="linkedin-method-content" id="linkedinPasteMethod">
+                <div class="linkedin-input-group">
+                    <label>Copy & Paste Your LinkedIn Profile</label>
+                    <textarea id="linkedinPasteData" rows="8" placeholder="Go to your LinkedIn profile → Click 'More' → 'Save to PDF' or copy text from your profile page and paste here..."></textarea>
+                    <span class="linkedin-hint">Copy all text from your LinkedIn profile page</span>
+                </div>
+                <div class="linkedin-paste-steps">
+                    <h4>How to get your LinkedIn data:</h4>
+                    <ol>
+                        <li>Go to your LinkedIn profile</li>
+                        <li>Click "More" button on your profile</li>
+                        <li>Select "Save to PDF" or copy profile text</li>
+                        <li>Paste the content above</li>
+                    </ol>
+                </div>
+                <button class="linkedin-import-btn" onclick="importFromLinkedInPaste()">
+                    <i class="fas fa-file-import"></i>
+                    Parse & Import
+                </button>
+            </div>
+
+            <!-- JSON Method -->
+            <div class="linkedin-method-content" id="linkedinJsonMethod">
+                <div class="linkedin-input-group">
+                    <label>LinkedIn Data Export (JSON)</label>
+                    <div class="linkedin-upload-zone" id="linkedinUploadZone">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                        <h4>Drop your LinkedIn data file here</h4>
+                        <p>or click to browse</p>
+                        <input type="file" id="linkedinJsonInput" accept=".json" style="display: none;" onchange="handleLinkedInJsonUpload(event)" />
+                    </div>
+                    <span class="linkedin-hint">Export your data from LinkedIn Settings → Data Privacy → Get a copy of your data</span>
+                </div>
+                <div class="linkedin-paste-steps">
+                    <h4>How to export LinkedIn data:</h4>
+                    <ol>
+                        <li>Go to LinkedIn Settings & Privacy</li>
+                        <li>Click "Data privacy" on the left</li>
+                        <li>Click "Get a copy of your data"</li>
+                        <li>Select "Want something in particular?" and choose "Connections" and "Profile"</li>
+                        <li>Download the ZIP file and extract the JSON</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="linkedin-preview" id="linkedinPreview" style="display: none;">
+                <div class="linkedin-preview-header">
+                    <h4><i class="fas fa-eye"></i> Preview Imported Data</h4>
+                    <button class="linkedin-clear-btn" onclick="clearLinkedInPreview()">
+                        <i class="fas fa-trash-alt"></i> Clear
+                    </button>
+                </div>
+                <div class="linkedin-preview-content" id="linkedinPreviewContent">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <div class="linkedin-preview-actions">
+                    <button class="linkedin-cancel-btn" onclick="clearLinkedInPreview()">Cancel</button>
+                    <button class="linkedin-apply-btn" onclick="applyLinkedInData()">
+                        <i class="fas fa-check"></i> Apply to CV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manual Entry Fallback -->
+            <div class="linkedin-manual">
+                <div class="linkedin-manual-divider">
+                    <span>or</span>
+                </div>
+                <button class="linkedin-manual-btn" onclick="openManualImport()">
+                    <i class="fas fa-keyboard"></i>
+                    Enter Information Manually
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Dashboard Modal -->
+    <div class="progress-overlay" id="progressOverlay" onclick="closeProgressDashboard()"></div>
+    <div class="progress-dashboard" id="progressDashboard">
+        <div class="progress-header">
+            <div class="progress-header-left">
+                <div class="progress-level-badge">
+                    <span class="level-number" id="levelNumber">1</span>
+                    <span class="level-label">Level</span>
+                </div>
+                <div class="progress-header-info">
+                    <h3>Your CV Progress</h3>
+                    <span class="progress-xp" id="progressXP">0 XP earned</span>
+                </div>
+            </div>
+            <button class="progress-close-btn" onclick="closeProgressDashboard()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="progress-body">
+            <!-- XP Progress Bar -->
+            <div class="xp-section">
+                <div class="xp-header">
+                    <span>Level <span id="currentLevel">1</span></span>
+                    <span id="xpProgress">0 / 100 XP</span>
+                </div>
+                <div class="xp-bar">
+                    <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+                    <div class="xp-glow"></div>
+                </div>
+                <div class="xp-next">
+                    <span id="xpRemaining">100 XP to Level 2</span>
+                </div>
+            </div>
+
+            <!-- Overall Score Circle -->
+            <div class="score-section">
+                <div class="score-circle" id="scoreCircle">
+                    <svg viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="54" class="score-bg"></circle>
+                        <circle cx="60" cy="60" r="54" class="score-fill" id="scoreFill"></circle>
+                    </svg>
+                    <div class="score-text">
+                        <span class="score-number" id="overallScore">0</span>
+                        <span class="score-label">Score</span>
+                    </div>
+                </div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <i class="fas fa-user"></i>
+                        <span>Contact</span>
+                        <strong id="contactScore">0%</strong>
+                    </div>
+                    <div class="score-item">
+                        <i class="fas fa-align-left"></i>
+                        <span>Summary</span>
+                        <strong id="summaryScore">0%</strong>
+                    </div>
+                    <div class="score-item">
+                        <i class="fas fa-briefcase"></i>
+                        <span>Experience</span>
+                        <strong id="experienceScore">0%</strong>
+                    </div>
+                    <div class="score-item">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>Education</span>
+                        <strong id="educationScore">0%</strong>
+                    </div>
+                    <div class="score-item">
+                        <i class="fas fa-star"></i>
+                        <span>Skills</span>
+                        <strong id="skillsScore">0%</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Progress -->
+            <div class="sections-progress">
+                <h4><i class="fas fa-list-check"></i> Section Completion</h4>
+                <div class="section-bars" id="sectionBars">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="achievements-section">
+                <h4><i class="fas fa-trophy"></i> Achievements</h4>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Daily Streak -->
+            <div class="streak-section">
+                <div class="streak-card">
+                    <div class="streak-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="streak-info">
+                        <h4>Daily Streak</h4>
+                        <p><span id="streakCount">0</span> days in a row</p>
+                    </div>
+                    <div class="streak-calendar" id="streakCalendar">
+                        <!-- 7 dots for last 7 days -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <span class="stat-value" id="totalTime">0m</span>
+                    <span class="stat-label">Time Spent</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-save"></i>
+                    <span class="stat-value" id="totalSaves">0</span>
+                    <span class="stat-label">Saves</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-font"></i>
+                    <span class="stat-value" id="totalWords">0</span>
+                    <span class="stat-label">Words</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-download"></i>
+                    <span class="stat-value" id="totalExports">0</span>
+                    <span class="stat-label">Exports</span>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="tips-section">
+                <h4><i class="fas fa-lightbulb"></i> Tips to Improve</h4>
+                <div class="tips-list" id="tipsList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Responsive Preview Modal -->
+    <div class="responsive-overlay" id="responsiveOverlay" onclick="closeResponsivePreview()"></div>
+    <div class="responsive-preview" id="responsivePreview">
+        <div class="responsive-header">
+            <div class="responsive-header-left">
+                <div class="responsive-icon">
+                    <i class="fas fa-mobile-screen-button"></i>
+                </div>
+                <div class="responsive-header-info">
+                    <h3>Responsive Preview</h3>
+                    <span>See how your CV looks on different devices</span>
+                </div>
+            </div>
+            <button class="responsive-close-btn" onclick="closeResponsivePreview()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="responsive-toolbar">
+            <div class="device-tabs">
+                <button class="device-tab active" onclick="switchDevice('mobile')" data-device="mobile">
+                    <i class="fas fa-mobile-screen-button"></i>
+                    <span>Mobile</span>
+                    <span class="device-size">375px</span>
+                </button>
+                <button class="device-tab" onclick="switchDevice('tablet')" data-device="tablet">
+                    <i class="fas fa-tablet-screen-button"></i>
+                    <span>Tablet</span>
+                    <span class="device-size">768px</span>
+                </button>
+                <button class="device-tab" onclick="switchDevice('laptop')" data-device="laptop">
+                    <i class="fas fa-laptop"></i>
+                    <span>Laptop</span>
+                    <span class="device-size">1024px</span>
+                </button>
+                <button class="device-tab" onclick="switchDevice('desktop')" data-device="desktop">
+                    <i class="fas fa-desktop"></i>
+                    <span>Desktop</span>
+                    <span class="device-size">1440px</span>
+                </button>
+                <button class="device-tab" onclick="switchDevice('ultrawide')" data-device="ultrawide">
+                    <i class="fas fa-tv"></i>
+                    <span>Ultra-wide</span>
+                    <span class="device-size">2560px</span>
+                </button>
+            </div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="adjustZoom(-10)">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <span class="zoom-level" id="zoomLevel">100%</span>
+                <button class="zoom-btn" onclick="adjustZoom(10)">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button class="zoom-btn" onclick="resetZoom()">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="responsive-body">
+            <div class="device-frame" id="deviceFrame">
+                <div class="device-notch" id="deviceNotch"></div>
+                <div class="device-screen" id="deviceScreen">
+                    <div class="preview-container" id="previewContainer">
+                        <!-- CV Preview will be cloned here -->
+                    </div>
+                </div>
+                <div class="device-home" id="deviceHome"></div>
+            </div>
+        </div>
+
+        <div class="responsive-footer">
+            <div class="responsive-info">
+                <span><i class="fas fa-info-circle"></i> Current: <strong id="currentDevice">Mobile (375px)</strong></span>
+                <span><i class="fas fa-arrows-left-right"></i> Scroll to see full CV</span>
+            </div>
+            <div class="responsive-actions">
+                <button class="responsive-action-btn" onclick="toggleOrientation()">
+                    <i class="fas fa-rotate"></i> Rotate
+                </button>
+                <button class="responsive-action-btn" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+                <button class="responsive-action-btn primary" onclick="exportFromPreview()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Buttons - Expandable Menu -->
+    <div id="fabTooltip" class="fab-tooltip-fixed">Tools Menu</div>
+    <div class="fab-container" id="fabContainer">
+<button class="fab-btn fab-main" onclick="toggleFabMenu()" data-tooltip="Tools Menu">
+            <i class="fas fa-bolt" id="fabMainIcon"></i>
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <button class="fab-btn fab-item" onclick="openVersionHistory()" data-tooltip="Version History">
+                <i class="fas fa-clock-rotate-left"></i>
+            </button>
+            <button class="fab-btn fab-item" onclick="openLinkedInImport()" data-tooltip="LinkedIn Import">
+                <i class="fab fa-linkedin"></i>
+            </button>
+            <button class="fab-btn fab-item" onclick="openProgressDashboard()" data-tooltip="Progress">
+                <i class="fas fa-chart-line"></i>
+            </button>
+            <button class="fab-btn fab-item" onclick="openResponsivePreview()" data-tooltip="Preview">
+                <i class="fas fa-mobile-screen-button"></i>
+            </button>
+            <button class="fab-btn fab-item" onclick="toggleContentTools()" data-tooltip="Tools">
+                <i class="fas fa-tools"></i>
+            </button>
+            <button class="fab-btn fab-item" onclick="toggleAdvancedPanel()" data-tooltip="Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+            <button class="fab-btn fab-item" onclick="updateWordCount()" data-tooltip="Word Count">
+                <i class="fas fa-text-width"></i>
+            </button>
+        </div>
+</div>
+
+    <!-- Photo Editor Modal -->
+    <div class="photo-overlay" id="photoOverlay" onclick="closePhotoEditor()"></div>
+    <div class="photo-editor-modal" id="photoEditorModal">
+        <div class="photo-editor-header">
+            <div class="photo-editor-header-left">
+                <div class="photo-editor-icon">
+                    <i class="fas fa-image"></i>
+                </div>
+                <div class="photo-editor-header-info">
+                    <h3>Profile Photo</h3>
+                    <span>Upload and edit your photo</span>
+                </div>
+            </div>
+            <button class="photo-editor-close" onclick="closePhotoEditor()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="photo-editor-body">
+            <!-- Upload Area -->
+            <div class="photo-upload-area" id="photoUploadArea">
+                <div class="photo-upload-zone" id="photoDropZone">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                    <h4>Drop your photo here</h4>
+                    <p>or click to browse</p>
+                    <input type="file" id="photoFileInput" accept="image/*" style="display:none;">
+                </div>
+                <div class="photo-upload-hint">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>Your photo stays in your browser. Never uploaded anywhere.</span>
+                </div>
+            </div>
+
+            <!-- Editor Controls -->
+            <div class="photo-editor-controls" id="photoEditorControls" style="display:none;">
+                <div class="photo-preview-container">
+                    <div class="photo-preview-wrapper" id="photoPreviewWrapper">
+                        <img id="photoPreviewImg" src="" alt="Preview" />
+                        <div class="photo-crop-overlay" id="photoCropOverlay"></div>
+                    </div>
+                </div>
+
+                <div class="photo-tools">
+                    <!-- Rotate -->
+                    <div class="photo-tool-group">
+                        <h4><i class="fas fa-rotate"></i> Rotate</h4>
+                        <div class="photo-tool-buttons">
+                            <button class="photo-tool-btn" onclick="rotatePhoto(-90)" title="Rotate Left">
+                                <i class="fas fa-rotate-left"></i>
+                            </button>
+                            <button class="photo-tool-btn" onclick="rotatePhoto(90)" title="Rotate Right">
+                                <i class="fas fa-rotate-right"></i>
+                            </button>
+                            <button class="photo-tool-btn" onclick="flipPhoto('h')" title="Flip Horizontal">
+                                <i class="fas fa-left-right"></i>
+                            </button>
+                            <button class="photo-tool-btn" onclick="flipPhoto('v')" title="Flip Vertical">
+                                <i class="fas fa-up-down"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Crop Shape -->
+                    <div class="photo-tool-group">
+                        <h4><i class="fas fa-crop"></i> Shape</h4>
+                        <div class="photo-tool-buttons">
+                            <button class="photo-tool-btn active" id="cropCircle" onclick="setCropShape('circle')" title="Circle">
+                                <i class="fas fa-circle"></i>
+                            </button>
+                            <button class="photo-tool-btn" id="cropSquare" onclick="setCropShape('square')" title="Square">
+                                <i class="fas fa-square"></i>
+                            </button>
+                            <button class="photo-tool-btn" id="cropRounded" onclick="setCropShape('rounded')" title="Rounded">
+                                <i class="fas fa-vector-square"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Zoom -->
+                    <div class="photo-tool-group">
+                        <h4><i class="fas fa-magnifying-glass"></i> Zoom</h4>
+                        <div class="photo-slider-row">
+                            <input type="range" id="photoZoom" min="50" max="200" value="100" oninput="adjustPhotoZoom(this.value)">
+                            <span id="photoZoomValue">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Brightness -->
+                    <div class="photo-tool-group">
+                        <h4><i class="fas fa-sun"></i> Brightness</h4>
+                        <div class="photo-slider-row">
+                            <input type="range" id="photoBrightness" min="0" max="200" value="100" oninput="adjustPhotoFilter()">
+                            <span id="photoBrightnessValue">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Contrast -->
+                    <div class="photo-tool-group">
+                        <h4><i class="fas fa-circle-half-stroke"></i> Contrast</h4>
+                        <div class="photo-slider-row">
+                            <input type="range" id="photoContrast" min="0" max="200" value="100" oninput="adjustPhotoFilter()">
+                            <span id="photoContrastValue">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Saturation -->
+                    <div class="photo-tool-group">
+                        <h4><i class="fas fa-droplet"></i> Saturation</h4>
+                        <div class="photo-slider-row">
+                            <input type="range" id="photoSaturation" min="0" max="200" value="100" oninput="adjustPhotoFilter()">
+                            <span id="photoSaturationValue">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="photo-tool-group">
+                        <h4><i class="fas fa-wand-magic-sparkles"></i> Filters</h4>
+                        <div class="photo-filter-buttons">
+                            <button class="photo-filter-btn active" onclick="applyPhotoFilter('none')">None</button>
+                            <button class="photo-filter-btn" onclick="applyPhotoFilter('grayscale')">B&W</button>
+                            <button class="photo-filter-btn" onclick="applyPhotoFilter('sepia')">Sepia</button>
+                            <button class="photo-filter-btn" onclick="applyPhotoFilter('warm')">Warm</button>
+                            <button class="photo-filter-btn" onclick="applyPhotoFilter('cool')">Cool</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="photo-editor-footer" id="photoEditorFooter" style="display:none;">
+            <button class="photo-footer-btn photo-cancel-btn" onclick="closePhotoEditor()">
+                <i class="fas fa-xmark"></i> Cancel
+            </button>
+            <button class="photo-footer-btn photo-remove-btn" id="photoRemoveBtn" onclick="removePhoto()" style="display:none;">
+                <i class="fas fa-trash-alt"></i> Remove
+            </button>
+            <button class="photo-footer-btn photo-apply-btn" onclick="applyPhoto()">
+                <i class="fas fa-check"></i> Apply Photo
+            </button>
+        </div>
+    </div>
+
+    <!-- Cover Photo Editor Modal -->
+    <!-- Profile Settings Modal -->
+    <div class="photo-overlay" id="settingsOverlay" onclick="closeSettings()"></div>
+    <div class="photo-editor-modal settings-modal" id="settingsModal">
+        <div class="photo-editor-header">
+            <div class="photo-editor-header-left">
+                <div class="photo-editor-icon">
+                    <i class="fas fa-gear"></i>
+                </div>
+                <div class="photo-editor-header-info">
+                    <h3>Profile Settings</h3>
+                    <span>Edit your account details</span>
+                </div>
+            </div>
+            <button class="photo-editor-close" onclick="closeSettings()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <div class="photo-editor-body settings-body">
+            <div class="settings-avatar">
+                <i class="fas fa-user-circle"></i>
+                <span id="settingsUserName">User</span>
+                <span id="settingsUserEmail">user@email.com</span>
+            </div>
+            <div class="settings-section">
+                <h4>Appearance</h4>
+                <div class="settings-row">
+                    <label>Dark Mode</label>
+                    <label class="settings-toggle">
+                        <input type="checkbox" id="settingsDarkMode" onchange="toggleThemeFromSettings(this.checked)">
+                        <span class="settings-toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-colors">
+                    <label>Accent Color</label>
+                    <div class="settings-color-grid" id="settingsColorGrid"></div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>Language</h4>
+                <div class="settings-row">
+                    <label>App Language</label>
+                    <select id="settingsLanguage" class="settings-select" onchange="setLanguage(this.value)">
+                        <option value="en">English</option>
+                        <option value="es">Espa&#241;ol</option>
+                        <option value="fr">Fran&#231;ais</option>
+                        <option value="de">Deutsch</option>
+                        <option value="pt">Portugu&#234;s</option>
+                        <option value="ar">&#1575;&#1644;&#1593;&#1585;&#1576;&#1610;&#1577;</option>
+                        <option value="zh">&#20013;&#25991;</option>
+                        <option value="ja">&#26085;&#26412;&#35486;</option>
+                    </select>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>Notifications</h4>
+                <div class="settings-row">
+                    <label>Show Toast Notifications</label>
+                    <label class="settings-toggle">
+                        <input type="checkbox" id="settingsNotifications" onchange="toggleNotificationsFromSettings(this.checked)">
+                        <span class="settings-toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>Auto Save</h4>
+                <div class="settings-row">
+                    <label>Enable Auto Save</label>
+                    <label class="settings-toggle">
+                        <input type="checkbox" id="settingsAutoSave" onchange="toggleAutoSave(this.checked)">
+                        <span class="settings-toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-row" style="margin-top: 12px;">
+                    <label>Save Interval</label>
+                    <select id="settingsSaveInterval" class="settings-select" onchange="setSaveInterval(this.value)">
+                        <option value="5">Every 5 seconds</option>
+                        <option value="10">Every 10 seconds</option>
+                        <option value="30">Every 30 seconds</option>
+                        <option value="60">Every 1 minute</option>
+                        <option value="120">Every 2 minutes</option>
+                        <option value="300">Every 5 minutes</option>
+                    </select>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>Data Management</h4>
+                <div class="settings-row" style="flex-direction: column; gap: 8px;">
+                    <button class="btn btn-ghost" onclick="exportAllData()" style="width: 100%; justify-content: flex-start;">
+                        <i class="fas fa-download"></i>
+                        <span>Export All Data</span>
+                    </button>
+                    <button class="btn btn-ghost" onclick="document.getElementById('importDataInput').click()" style="width: 100%; justify-content: flex-start;">
+                        <i class="fas fa-upload"></i>
+                        <span>Import Data</span>
+                    </button>
+                    <input type="file" id="importDataInput" accept=".json" style="display:none;" onchange="importData(event)">
+                    <button class="btn btn-ghost" onclick="requestDeleteAccount()" style="width: 100%; justify-content: flex-start; color: #ef4444;">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Delete Account & Data</span>
+                    </button>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>Keyboard Shortcuts</h4>
+                <div class="shortcuts-list">
+                    <div class="shortcut-item"><span>Undo</span><kbd>Ctrl+Z</kbd></div>
+                    <div class="shortcut-item"><span>Redo</span><kbd>Ctrl+Y</kbd></div>
+                    <div class="shortcut-item"><span>Save</span><kbd>Ctrl+S</kbd></div>
+                    <div class="shortcut-item"><span>Bold</span><kbd>Ctrl+B</kbd></div>
+                    <div class="shortcut-item"><span>Italic</span><kbd>Ctrl+I</kbd></div>
+                    <div class="shortcut-item"><span>Underline</span><kbd>Ctrl+U</kbd></div>
+                    <div class="shortcut-item"><span>AI Assistant</span><kbd>Ctrl+J</kbd></div>
+                    <div class="shortcut-item"><span>Version History</span><kbd>Ctrl+H</kbd></div>
+                    <div class="shortcut-item"><span>LinkedIn Import</span><kbd>Ctrl+L</kbd></div>
+                    <div class="shortcut-item"><span>Progress Dashboard</span><kbd>Ctrl+P</kbd></div>
+                    <div class="shortcut-item"><span>Responsive Preview</span><kbd>Ctrl+Shift+P</kbd></div>
+                    <div class="shortcut-item"><span>Close Modal</span><kbd>Escape</kbd></div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>Personal Info</h4>
+                <div class="auth-field">
+                    <label>Full Name</label>
+                    <input type="text" id="settingsName" placeholder="Your full name">
+                </div>
+                <div class="auth-field">
+                    <label>Email</label>
+                    <input type="email" id="settingsEmail" placeholder="Your email">
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>Change Password</h4>
+                <div class="auth-field">
+                    <label>Current Password</label>
+                    <div class="auth-pass-wrap">
+                        <input type="password" id="settingsCurrentPass" placeholder="Enter current password">
+                        <button class="auth-toggle-pass" onclick="toggleAuthPass('settingsCurrentPass', this)" type="button">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label>New Password</label>
+                    <div class="auth-pass-wrap">
+                        <input type="password" id="settingsNewPass" placeholder="Enter new password (min 6 chars)">
+                        <button class="auth-toggle-pass" onclick="toggleAuthPass('settingsNewPass', this)" type="button">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label>Confirm New Password</label>
+                    <div class="auth-pass-wrap">
+                        <input type="password" id="settingsConfirmPass" placeholder="Confirm new password">
+                        <button class="auth-toggle-pass" onclick="toggleAuthPass('settingsConfirmPass', this)" type="button">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h4>About</h4>
+                <div class="settings-about">
+                    <div class="settings-about-app">
+                        <div class="settings-about-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div>
+                            <h5>Xynora CV Studio</h5>
+                            <span>Version 1.0.0</span>
+                        </div>
+                    </div>
+                    <p class="settings-about-desc">Build professional resumes powered by smart templates. Create, customize, and export your CV in minutes.</p>
+                    <div class="settings-about-links">
+                        <a href="#" onclick="event.preventDefault(); window.open('https://github.com/xynora/cv-studio', '_blank')">
+                            <i class="fab fa-github"></i> Source Code
+                        </a>
+                        <a href="#" onclick="event.preventDefault(); window.open('https://xynora.com/terms', '_blank')">
+                            <i class="fas fa-file-contract"></i> Terms of Service
+                        </a>
+                        <a href="#" onclick="event.preventDefault(); window.open('https://xynora.com/privacy', '_blank')">
+                            <i class="fas fa-shield-alt"></i> Privacy Policy
+                        </a>
+                        <a href="#" onclick="event.preventDefault(); window.open('https://xynora.com/licenses', '_blank')">
+                            <i class="fas fa-balance-scale"></i> Licenses
+                        </a>
+                    </div>
+                    <div class="settings-about-credits">
+                        <span>Made with <i class="fas fa-heart" style="color:#ef4444;"></i> by Xynora</span>
+                        <span>&copy; <span id="currentYear"></span> Xynora CV Studio. All rights reserved.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="auth-error" id="settingsError"></div>
+        </div>
+        <div class="photo-editor-footer">
+            <button class="photo-footer-btn photo-cancel-btn" onclick="closeSettings()">
+                <i class="fas fa-xmark"></i> Cancel
+            </button>
+            <button class="photo-footer-btn photo-apply-btn" onclick="saveSettings()">
+                <i class="fas fa-check"></i> Save Changes
+            </button>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="qr-overlay" id="qrOverlay" onclick="closeQRCode()" style="display:none;"></div>
+    <div class="qr-modal" id="qrModal" style="display:none;">
+        <div class="qr-header">
+            <div class="qr-header-left">
+                <div class="qr-header-icon">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <div class="qr-header-info">
+                    <h3>QR Code</h3>
+                    <span>Scan to view CV details</span>
+                </div>
+            </div>
+            <button class="qr-close-btn" onclick="closeQRCode()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <div class="qr-body">
+            <div class="qr-image-wrapper">
+                <img id="qrImage" src="" alt="QR Code" />
+            </div>
+            <p class="qr-hint">Right-click the image to save, or use the button below</p>
+        </div>
+        <div class="qr-footer">
+            <button class="qr-download-btn" onclick="downloadQRCode()">
+                <i class="fas fa-download"></i> Download QR Code
+            </button>
+        </div>
+    </div>
+
+    <!-- Resume Scoring Modal -->
+    <div class="modal-overlay" id="scoreOverlay" onclick="closeResumeScore()"></div>
+    <div class="score-modal" id="scoreModal">
+        <div class="score-header">
+            <div class="score-header-left">
+                <div class="score-header-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="score-header-info">
+                    <h3>Resume Score</h3>
+                    <span>Detailed analysis of your CV quality</span>
+                </div>
+            </div>
+            <button class="score-close-btn" onclick="closeResumeScore()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <div class="score-body">
+            <div class="score-top-section">
+                <div class="score-circle-wrapper">
+                    <svg class="score-ring" viewBox="0 0 120 120">
+                        <circle class="score-ring-bg" cx="60" cy="60" r="54" />
+                        <circle class="score-ring-fill" id="scoreRingFill" cx="60" cy="60" r="54" />
+                    </svg>
+                    <div class="score-center">
+                        <span class="score-number" id="resumeScoreNumber">0</span>
+                        <span class="score-grade" id="resumeScoreGrade">-</span>
+                    </div>
+                </div>
+                <div class="score-summary">
+                    <h4 id="resumeScoreTitle">Analyzing your CV...</h4>
+                    <p id="resumeScoreDesc">Complete the analysis to see your score</p>
+                </div>
+            </div>
+
+            <div class="score-breakdown" id="scoreBreakdown">
+                <!-- Filled by JS -->
+            </div>
+
+            <div class="score-tips" id="scoreTips">
+                <h4><i class="fas fa-lightbulb"></i> Improvement Tips</h4>
+                <div class="score-tips-list" id="scoreTipsList">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+        </div>
+        <div class="score-footer">
+            <button class="score-btn-secondary" onclick="closeResumeScore()">Close</button>
+            <button class="score-btn-primary" onclick="runResumeScore()">
+                <i class="fas fa-rotate"></i> Re-analyze
+            </button>
+        </div>
+    </div>
+
+    <!-- Keyword Optimizer Modal -->
+    <div class="modal-overlay" id="keywordOverlay" onclick="closeKeywordOptimizer()"></div>
+    <div class="keyword-modal" id="keywordModal">
+        <div class="keyword-header">
+            <div class="keyword-header-left">
+                <div class="keyword-header-icon">
+                    <i class="fas fa-search-plus"></i>
+                </div>
+                <div class="keyword-header-info">
+                    <h3>Keyword Optimizer</h3>
+                    <span>Match your CV with job descriptions</span>
+                </div>
+            </div>
+            <button class="keyword-close-btn" onclick="closeKeywordOptimizer()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <div class="keyword-body">
+            <div class="keyword-input-section">
+                <label>Paste Job Description</label>
+                <textarea id="jobDescriptionInput" placeholder="Paste the job description here to analyze keyword matches..."></textarea>
+                <button class="keyword-analyze-btn" onclick="analyzeKeywords()">
+                    <i class="fas fa-magnifying-glass-chart"></i> Analyze Keywords
+                </button>
+            </div>
+
+            <div class="keyword-results" id="keywordResults" style="display: none;">
+                <div class="keyword-match-score">
+                    <div class="keyword-score-ring">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="keyword-ring-bg" cx="50" cy="50" r="42" />
+                            <circle class="keyword-ring-fill" id="keywordRingFill" cx="50" cy="50" r="42" />
+                        </svg>
+                        <div class="keyword-score-center">
+                            <span id="keywordMatchPercent">0%</span>
+                            <span class="keyword-score-label">Match</span>
+                        </div>
+                    </div>
+                    <div class="keyword-score-info">
+                        <div class="keyword-stat">
+                            <span class="keyword-stat-num matched" id="keywordMatchedCount">0</span>
+                            <span class="keyword-stat-label">Matched</span>
+                        </div>
+                        <div class="keyword-stat">
+                            <span class="keyword-stat-num missing" id="keywordMissingCount">0</span>
+                            <span class="keyword-stat-label">Missing</span>
+                        </div>
+                        <div class="keyword-stat">
+                            <span class="keyword-stat-num total" id="keywordTotalCount">0</span>
+                            <span class="keyword-stat-label">Total</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="keyword-section">
+                    <h4><i class="fas fa-check-circle"></i> Matched Keywords</h4>
+                    <div class="keyword-tags" id="matchedKeywords">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <div class="keyword-section">
+                    <h4><i class="fas fa-exclamation-circle"></i> Missing Keywords</h4>
+                    <p class="keyword-section-hint">Add these to your CV to improve your match score</p>
+                    <div class="keyword-tags" id="missingKeywords">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <div class="keyword-section">
+                    <h4><i class="fas fa-lightbulb"></i> Suggestions</h4>
+                    <div class="keyword-suggestions" id="keywordSuggestions">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Cover Letter Builder Modal -->
+    <div class="modal-overlay" id="coverLetterOverlay" onclick="closeCoverLetter()"></div>
+    <div class="modal cover-letter-modal" id="coverLetterModal">
+        <!-- Header -->
+        <div class="cl-header">
+            <div class="cl-header-left">
+                <div class="cl-header-icon">
+                    <i class="fas fa-envelope-open-text"></i>
+                </div>
+                <div class="cl-header-info">
+                    <h2>Cover Letter Builder</h2>
+                    <span>Generate a professional cover letter from your CV data</span>
+                </div>
+            </div>
+            <button class="cl-close-btn" onclick="closeCoverLetter()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="cl-body">
+            <!-- Left: Form -->
+            <div class="cl-form-panel">
+                <div class="cl-form-section">
+                    <div class="cl-form-section-header">
+                        <i class="fas fa-user-tie"></i>
+                        <h4>Recipient Details</h4>
+                    </div>
+                    <div class="cl-field">
+                        <label>Recipient Name</label>
+                        <div class="cl-input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="clRecipientName" placeholder="e.g. John Smith" />
+                        </div>
+                    </div>
+                    <div class="cl-field">
+                        <label>Company Name</label>
+                        <div class="cl-input-wrapper">
+                            <i class="fas fa-building"></i>
+                            <input type="text" id="clCompanyName" placeholder="e.g. Acme Corp" />
+                        </div>
+                    </div>
+                    <div class="cl-field">
+                        <label>Job Title</label>
+                        <div class="cl-input-wrapper">
+                            <i class="fas fa-briefcase"></i>
+                            <input type="text" id="clJobTitle" placeholder="e.g. Software Engineer" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cl-form-section">
+                    <div class="cl-form-section-header">
+                        <i class="fas fa-sliders"></i>
+                        <h4>Options</h4>
+                    </div>
+                    <div class="cl-field">
+                        <label>Template</label>
+                        <div class="cl-template-grid">
+                            <button class="cl-template-btn active" data-template="professional" onclick="selectTemplate('professional')">
+                                <i class="fas fa-briefcase"></i>
+                                <span>Professional</span>
+                            </button>
+                            <button class="cl-template-btn" data-template="modern" onclick="selectTemplate('modern')">
+                                <i class="fas fa-star"></i>
+                                <span>Modern</span>
+                            </button>
+                            <button class="cl-template-btn" data-template="creative" onclick="selectTemplate('creative')">
+                                <i class="fas fa-palette"></i>
+                                <span>Creative</span>
+                            </button>
+                            <button class="cl-template-btn" data-template="executive" onclick="selectTemplate('executive')">
+                                <i class="fas fa-crown"></i>
+                                <span>Executive</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cl-field">
+                        <label>Tone</label>
+                        <div class="cl-tone-grid">
+                            <button class="cl-tone-btn active" data-tone="professional" onclick="selectTone('professional')">
+                                <i class="fas fa-briefcase"></i>
+                                <span>Professional</span>
+                            </button>
+                            <button class="cl-tone-btn" data-tone="enthusiastic" onclick="selectTone('enthusiastic')">
+                                <i class="fas fa-fire"></i>
+                                <span>Enthusiastic</span>
+                            </button>
+                            <button class="cl-tone-btn" data-tone="confident" onclick="selectTone('confident')">
+                                <i class="fas fa-shield-halved"></i>
+                                <span>Confident</span>
+                            </button>
+                            <button class="cl-tone-btn" data-tone="concise" onclick="selectTone('concise')">
+                                <i class="fas fa-bolt"></i>
+                                <span>Concise</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="cl-generate-btn" onclick="generateCoverLetter()">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    <span>Generate Cover Letter</span>
+                </button>
+            </div>
+
+            <!-- Right: Preview -->
+            <div class="cl-preview-panel">
+                <div class="cl-preview-header">
+                    <div class="cl-preview-header-left">
+                        <i class="fas fa-eye"></i>
+                        <span>Preview</span>
+                    </div>
+                    <div class="cl-preview-actions">
+                        <button class="cl-action-btn" onclick="copyCoverLetter()" title="Copy to clipboard">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button class="cl-action-btn" onclick="downloadCoverLetter()" title="Download as TXT">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="cl-preview-content" id="clPreview">
+                    <div class="cl-empty-state">
+                        <div class="cl-empty-icon">
+                            <i class="fas fa-file-lines"></i>
+                        </div>
+                        <h4>Your cover letter will appear here</h4>
+                        <p>Fill in the details on the left and click Generate to create your professional cover letter.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- /app-wrapper -->
+
+    <script src="script.js?v=6"></script>
+</body>
+</html>
